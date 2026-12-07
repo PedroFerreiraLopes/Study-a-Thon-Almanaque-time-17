@@ -18,7 +18,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 var(--font)}
 a{color:var(--ui)}
 .skip{position:absolute;left:-999px;top:0;background:#000;color:#fff;padding:8px 12px;z-index:50}
 .skip:focus{left:8px;top:8px}
-.wrap{max-width:1260px;margin:0 auto;padding:0 14px}
+.wrap{max-width:1480px;margin:0 auto;padding:0 18px}
 header.top{background:var(--panel);padding:3px 0 3px}
 .brand{font:600 17px var(--serif);padding:0 6px 0 0;white-space:nowrap}
 .bar{position:sticky;top:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -43,7 +43,16 @@ header.top p.hd{margin:1px 0 0;font-size:14px;color:var(--mut);line-height:1.3}
 main{padding:4px 0 6px}
 section.panel{display:none}
 section.panel.on{display:block}
-h2.ttl{font:600 24px/1.2 var(--serif);margin:0 0 6px}
+.pq{display:inline-block;font:600 14px var(--font);color:var(--ui);background:var(--ui-x);border-radius:999px;padding:3px 12px;margin:2px 0 4px}
+h2.ttl{font:600 26px/1.2 var(--serif);margin:0 0 6px}
+.dest{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;margin:0 0 8px;padding:5px 12px;border-left:5px solid var(--hi);background:var(--panel);border-radius:var(--r)}
+.dest b.l{font:600 14px var(--font);color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.dest span{font-size:15px;white-space:nowrap}.dest span b{font:600 20px var(--serif);color:var(--hi-d);margin-right:4px}
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.link{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;position:relative}
+.link .w{font:600 14px var(--font);color:var(--mut)}.link .fn{color:var(--hi-d);font-size:44px;margin:4px 0}.link .ft{color:var(--fg)}
+.link:not(:last-child):after{content:"→";position:absolute;right:-10px;top:42%;font-size:20px;color:var(--mut);background:var(--bg);z-index:2}
+@media (max-width:980px){.chain{grid-template-columns:1fr}.link:not(:last-child):after{display:none}}
 .kpis{display:grid;gap:10px;grid-template-columns:repeat(4,1fr);margin-bottom:10px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:5px 12px;min-width:0}
 .kpi .k{font-size:14px;color:var(--mut);line-height:1.25}
@@ -58,7 +67,7 @@ h2.ttl{font:600 24px/1.2 var(--serif);margin:0 0 6px}
 .r2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .r32{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
 .stack{display:grid;gap:10px;align-content:start}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px 6px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 10px;min-width:0}
 .ct{font:600 16px/1.3 var(--font);margin:0}
 .cs{font-size:14px;color:var(--mut);margin:0 0 2px;line-height:1.3}
 .chart{width:100%}
@@ -163,6 +172,7 @@ footer p{margin:2px 0}
 <section class="panel" id="p-custo" role="tabpanel" aria-labelledby="t-custo"></section>
 <section class="panel" id="p-quem" role="tabpanel" aria-labelledby="t-quem"></section>
 <section class="panel" id="p-onde" role="tabpanel" aria-labelledby="t-onde"></section>
+<section class="panel" id="p-conclusao" role="tabpanel" aria-labelledby="t-conclusao"></section>
 <section class="panel" id="p-cenarios" role="tabpanel" aria-labelledby="t-cenarios"></section>
 <section class="panel" id="p-fazer" role="tabpanel" aria-labelledby="t-fazer"></section>
 <section class="panel" id="p-metodos" role="tabpanel" aria-labelledby="t-metodos"></section>
@@ -221,7 +231,7 @@ function labelLines(lines,x,cy){return lines.map((t,i)=>tx(x,cy-(lines.length-1)
 
 /* barras horizontais. items: {l,v,v2,lo,hi,fill,pat,txt,tip,tip2,ref,gap}. Barra sólida v e, empilhada, parte listrada v2. */
 function hbar(items,o={}){return W=>{
-  const L=Math.min(o.L||150,Math.round(W*(W<460?.36:.4))),R=o.R||56,cpl=Math.max(8,Math.floor((L-10)/7.4)),bh=o.bh||20;
+  const L=Math.min(o.L||150,Math.round(W*(W<460?.36:.4))),R=o.R||56,cpl=Math.max(8,Math.floor((L-10)/7.4)),bh=(o.bh||20)+4;
   const rows=[];let y=4;
   items.forEach(it=>{const lines=it.l?wrap(it.l,cpl):[];const h=Math.max(bh+10,lines.length*18+6);if(it.gap)y+=8;rows.push({it,y,h,lines});y+=h;});
   const H=y+4,max=o.max||Math.max(...items.map(i=>i.hi??(i.v+(i.v2||0))));
@@ -365,7 +375,7 @@ function bindFunnel(){
 }
 function funnel(h){return W=>{
   if(FZ.g!==S.g)fnlReset(h);
-  const H=Math.round(Math.max(240,Math.min(290,W*.55))),L=46,B=44,T=10,R=10,PW=W-L-R,PH=H-B-T,pts=h.pts;
+  const H=Math.round(Math.max(260,Math.min(340,W*.6))),L=46,B=44,T=10,R=10,PW=W-L-R,PH=H-B-T,pts=h.pts;
   FZ.W=W;FZ.H=H;
   const x=v=>L+PW*(v-FZ.x0)/(FZ.x1-FZ.x0),y=v=>H-B-PH*(v-FZ.y0)/(FZ.y1-FZ.y0);
   const yDec=(FZ.y1-FZ.y0)<0.8?2:1,xDec=(FZ.x1-FZ.x0)<10?1:0;
@@ -389,7 +399,7 @@ function funnel(h){return W=>{
 
 /* linha mensal da ocupação (razão contra a média anual, em %) */
 function sazLine(serie,pico,leitos){return W=>{
-  const H=215,L=44,B=28,T=14,R=10,n=serie.length,x=i=>L+(W-L-R)*i/(n-1);
+  const H=250,L=44,B=28,T=14,R=10,n=serie.length,x=i=>L+(W-L-R)*i/(n-1);
   const vals=serie.map(p=>(p.razao-1)*100),mn=-12,mx=12,y=v=>H-B-(H-B-T)*(v-mn)/(mx-mn);
   let s="";
   [-10,0,10].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v?C.grid:C.base}" ${v?"":'stroke-dasharray="4 4"'}/>`+tx(L-6,y(v)+5,v===0?"média":(v>0?"+":"−")+Math.abs(v)+"%",{a:"end",c:"t mut"});});
@@ -405,11 +415,29 @@ function sazLine(serie,pico,leitos){return W=>{
 const kpi=(k,v,s,cls="")=>`<div class="kpi ${cls}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
 const card=(t,sub,body,cls="")=>`<section class="card ${cls}"><h3 class="ct">${t}</h3>${sub?`<p class="cs">${sub}</p>`:""}${body}</section>`;
 const ttl=(t)=>`<h2 class="ttl">${t}</h2>`;
+const PERG={problema:"Qual é o tamanho do problema? (pergunta de pesquisa)",custo:"Quanto custa?",quem:"Quem priorizar?",onde:"Onde priorizar?",conclusao:"O que isso significa? (implicações)",cenarios:"E se a taxa caísse? (cenários)",fazer:"O que fazer? (implicações)",metodos:"Com que dados e método? (dados e método)"};
+const DEST={problema:[["18,4%","readmissão em 30 dias na IC"],["10,3%","no AVC"],["13,2%","no total CV"]],
+ custo:[["970","pacientes somam metade do valor"],["1,35%","dos pacientes com alta"],["2,0%","do top 5% repete"]],
+ quem:[["38%","das readmissões nos 20% de maior risco"],["38%","do valor, mesma fila"],["0,66","AUC do modelo (perfil básico 0,64)"]],
+ onde:[["2,8%","da variação está entre hospitais"],["6 de 134","hospitais acima do esperado"]],
+ conclusao:[["38%","das readmissões na fila de 20%"],["2,0%","repete o top 5% de custo"]],
+ cenarios:[["269","readmissões a menos por ponto percentual"],["5,6 a 7,4","leitos"]],
+ fazer:[["52,2%","dos óbitos por infarto fora do hospital"],["41,0%","sem contar a unidade de pronto atendimento (UPA)"]],
+ metodos:[["519.015","pacientes na coorte"],["7,8%","readmissão no teste"]]};
+const cab=k=>`<p class="pq" id="pq-${k}">${PERG[k]}</p>`;
+const dest=k=>`<div class="dest" id="dest-${k}"><b class="l">Destaques</b>${DEST[k].map(d=>`<span><b>${d[0]}</b>${d[1]}</span>`).join("")}</div>`;
 const legend=(items)=>`<div class="legend">${items.map(i=>`<span>${i[0]} <b>${i[1]}</b></span>`).join("")}</div>`;
 const fecho=(big,txt,big2,txt2,next,lbl)=>`<div class="fecho"><div class="fb"><div class="fn">${big}</div><div class="ft">${txt}</div></div>${big2?`<div class="fb"><div class="fn s2">${big2}</div><div class="ft">${txt2}</div></div>`:""}<button class="nx" data-tab="${next}">${lbl}</button></div>`;
 const dotc=(c)=>`<span style="color:${c}">●</span>`;
 const hi=(g,k)=>g===k?C.hi:C.base;
 const fraca=g=>{const m=D.pred[g].mod.hgb;return m.hi<=0.55?["sem discriminação útil","nula"]:m.auc<0.65?["discriminação fraca","fraca"]:["discriminação modesta","modesta"];};
+
+function pConclusao(){
+  const L=(w,n,x)=>`<div class="link"><div class="w">${w}</div><div class="fn">${n}</div><div class="ft">${x}</div></div>`;
+  return `${ttl("Priorize o acompanhamento pelo risco, não o custo do ano anterior nem o hospital")}
+  <div class="chain">${L("1 · Custo","970","pacientes (1,35% das altas) somam metade do valor das readmissões")}${L("2 · Quem","38%","das readmissões estão nos 20% de maior risco; o top 5% de custo repete só 2,0%")}${L("3 · Onde","2,8%","da variação está entre hospitais; 6 de 134 acima do esperado, anônimos, sem ranking")}${L("4 · Significa","269","readmissões a menos por ano a cada ponto percentual; efeito de intervenção ainda não medido")}</div>
+  <div class="fecho"><div class="fb"><div class="fn">Risco</div><div class="ft">Priorizar o acompanhamento pós-alta pela fila de risco (Total CV, coorte de 60+ da Nexus, não o SUS); não julgar hospitais. O efeito da intervenção ainda não foi medido (risco relativo da consulta pós-alta na IC = 1,05 (IC95% 0,90 a 1,22)).</div></div><button class="nx" data-tab="cenarios">E se mudássemos algo? →</button></div>
+  <p class="src">Valor de tabela SUS não é custo; óbito aqui é só o hospitalar; hospitais anônimos (n ≥ 10).</p>`;}
 
 /* ======================= 1. O PROBLEMA ======================= */
 function pProblema(){
@@ -513,7 +541,7 @@ function pOnde(){
       ${card("O ICC resiste a outras escolhas?",`ICC com IC95%, em outros recortes da análise`,ch(dots(se,{L:176,R:52,min:0,max:seMax,ticks:[0,0.02,0.04,0.06,0.08].filter(v=>v<seMax),fmt:v=>fp(v,0),label:"ICC por análise de sensibilidade"}),140))}
     </div>
   </div>
-  ${fecho("6 de 134","hospitais (total CV) ficam acima do esperado (95%, efeito aleatório); trazê-los ao esperado evitaria cerca de 36 readmissões por ano (1,6%).","","","cenarios","E se mudássemos algo? →")}
+  ${fecho("6 de 134","hospitais (total CV) ficam acima do esperado (95%, efeito aleatório); trazê-los ao esperado evitaria cerca de 36 readmissões por ano (1,6%).","","","conclusao","O que isso significa? →")}
   <p class="src">Hospitais com ≥ 200 altas (61% das altas; ≥ 50 por afecção), códigos sorteados, sem nome, Cadastro Nacional de Estabelecimentos de Saúde (CNES), município ou unidade da federação (UF). A razão observado/esperado (O/E) inclui gravidade, acesso e codificação que o ajuste não vê: não é qualidade.</p>`;
 }
 
@@ -613,17 +641,17 @@ function pMetodos(){
 }
 
 /* ======================= montagem ======================= */
-const TABS=[["problema","O problema"],["custo","O custo"],["quem","Quem"],["onde","Onde"],["cenarios","E se"],["fazer","O que fazer"],["metodos","Métodos"]];
-const RENDER={problema:pProblema,custo:pCusto,quem:pQuem,onde:pOnde,cenarios:pCenarios,fazer:pFazer,metodos:pMetodos};
+const TABS=[["problema","O problema"],["custo","O custo"],["quem","Quem"],["onde","Onde"],["conclusao","Conclusão"],["cenarios","E se"],["fazer","O que fazer"],["metodos","Métodos"]];
+const RENDER={problema:pProblema,custo:pCusto,quem:pQuem,onde:pOnde,conclusao:pConclusao,cenarios:pCenarios,fazer:pFazer,metodos:pMetodos};
 function build(){
   $("#tabs").innerHTML=TABS.map(([k,n],i)=>`<button role="tab" id="t-${k}" data-tab="${k}" aria-selected="${S.tab===k}" aria-controls="p-${k}" tabindex="${S.tab===k?0:-1}"><i>${i+1}</i>${n}</button>`).join("");
   $("#seg").innerHTML=GR.map(([k,n])=>`<label><input type="radio" name="g" value="${k}" ${S.g===k?"checked":""}><span>${n}</span></label>`).join("");
 }
 function paint(){
   CH={};CID=0;
-  TABS.forEach(([k])=>{const p=$("#p-"+k);p.classList.toggle("on",S.tab===k);p.innerHTML=S.tab===k?RENDER[k]():"";});
+  TABS.forEach(([k])=>{const p=$("#p-"+k);p.classList.toggle("on",S.tab===k);p.innerHTML=S.tab===k?cab(k)+RENDER[k]().replace(/(<h2 class="ttl">.*?<\/h2>)/,"$1"+dest(k)):"";});
   $$("#tabs button").forEach(b=>{const on=b.dataset.tab===S.tab;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;});
-  $("#filt").style.display=(S.tab==="fazer"||S.tab==="metodos")?"none":"";
+  $("#filt").style.display=(S.tab==="fazer"||S.tab==="metodos"||S.tab==="conclusao")?"none":"";
   $$("#seg input").forEach(i=>{i.checked=i.value===S.g;});
   if(S.tab==="cenarios")updScen();
   drawCharts($("#p-"+S.tab));
