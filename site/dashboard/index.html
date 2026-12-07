@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readmissão em 30 dias após alta cardiovascular (60+) | Nexus Study-a-thon 2026</title>
+<meta name="description" content="Dashboard autocontido em seis páginas: o problema, o custo, quem, onde, cenários e o que fazer. Base Nexus Cardiometabólico; só agregados.">
+<style>
+:root{
+  --fg:#1f1f1f;--bg:#f4f3ef;--panel:#fff;--line:#dcdad4;--mut:#555a63;--soft:#eceae4;
+  --ui:#1b64be;--ui-x:#dbe9fb;--base:#7b8fab;--base-l:#c9d1de;--hi:#f47230;--hi-d:#a8420a;--hi-l:#ff8a50;--dark:#1d2433;--grid:#e4e2dc;
+  --r:8px;--sh:0 2px 8px rgba(0,0,0,.18);
+  --font:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--serif:Georgia,'Times New Roman',serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 var(--font)}
+a{color:var(--ui)}
+.skip{position:absolute;left:-999px;top:0;background:#000;color:#fff;padding:8px 12px;z-index:50}
+.skip:focus{left:8px;top:8px}
+.wrap{max-width:1260px;margin:0 auto;padding:0 14px}
+header.top{background:var(--panel);padding:3px 0 3px}
+.brand{font:600 17px var(--serif);padding:0 6px 0 0;white-space:nowrap}
+.bar{position:sticky;top:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}
+.tabs{display:flex;gap:0;overflow-x:auto;max-width:100%;flex:0 1 auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:none;font:600 15px var(--font);padding:9px 10px;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button i{font-style:normal;display:inline-block;min-width:22px;height:22px;line-height:22px;border-radius:50%;background:var(--soft);color:var(--mut);text-align:center;font-size:14px;margin-right:6px}
+.tabs button[aria-selected=true]{color:var(--ui);border-bottom-color:var(--ui)}
+.tabs button[aria-selected=true] i{background:var(--ui);color:#fff}
+.tabs button:hover{background:var(--soft)}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+.filt{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:14px;padding:6px 14px 0}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+header.top p.hd{margin:1px 0 0;font-size:14px;color:var(--mut);line-height:1.3}
+.seg{display:inline-flex;border:1px solid var(--base);border-radius:999px;overflow:hidden;background:#fff}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.seg span{display:block;padding:5px 12px;font-size:14px;white-space:nowrap}
+.seg input:checked+span{background:var(--ui);color:#fff;font-weight:600}
+.seg input:focus-visible+span{outline:3px solid #0b57d0;outline-offset:-3px}
+main{padding:4px 0 6px}
+section.panel{display:none}
+section.panel.on{display:block}
+h2.ttl{font:600 24px/1.2 var(--serif);margin:0 0 6px}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(4,1fr);margin-bottom:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:5px 12px;min-width:0}
+.kpi .k{font-size:14px;color:var(--mut);line-height:1.25}
+.kpi .v{font:600 25px/1.15 var(--serif);margin:0}
+.kpi .s{font-size:14px;color:var(--mut);line-height:1.25}
+.kpi.hi{border-left:5px solid var(--hi)}
+.kpi.hi .v{color:var(--hi-d)}
+.meter{height:12px;background:var(--base-l);border-radius:6px;margin:8px 0 6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ui)}
+.grid{display:grid;gap:10px;margin-bottom:10px}
+.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.r2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.r32{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.stack{display:grid;gap:10px;align-content:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px 6px;min-width:0}
+.ct{font:600 16px/1.3 var(--font);margin:0}
+.cs{font-size:14px;color:var(--mut);margin:0 0 2px;line-height:1.3}
+.chart{width:100%}
+svg.ch{display:block;max-width:100%;overflow:visible}
+svg text{fill:var(--fg);font-size:15px;font-family:var(--font)}
+svg text.t{font-size:14px}
+svg text.mut{fill:var(--mut)}
+svg text.big{font-size:54px;font-family:var(--serif);font-weight:600}
+svg .mk{cursor:default}
+svg .mk:hover,svg .mk:focus{stroke:#000;stroke-width:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;margin:2px 0 0;color:var(--fg)}
+.legend span b{font-weight:400}
+.seal{display:inline-block;border:1px dashed #8a5a00;background:#fff9e8;color:#5b3a00;border-radius:999px;padding:0 8px;font-size:14px;font-weight:600;white-space:nowrap}
+.src{font-size:14px;color:var(--mut);margin:6px 0 0;line-height:1.3}
+.fecho{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;background:var(--dark);color:#fff;border-radius:var(--r);padding:8px 18px;margin-top:2px}
+.fb{display:flex;align-items:center;gap:12px;flex:1 1 300px;min-width:0}
+.fn{font:600 44px/1 var(--serif);color:var(--hi-l);white-space:nowrap}
+.fn.s2{font-size:36px}
+.ft{font-size:16px;line-height:1.3}
+button.nx{border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;padding:8px 16px;font:600 15px var(--font);cursor:pointer;white-space:nowrap}
+button.nx:hover{background:#fff;color:var(--dark)}
+.ctl{display:grid;gap:6px 14px;grid-template-columns:1fr;margin:4px 0 4px}
+.ctl .l{display:block;font-weight:600;font-size:14px}
+.ctl input[type=range]{width:100%;margin:2px 0}
+.ctl input[type=number],.ctl select{font:inherit;font-size:14px;padding:4px 8px;border:1px solid var(--base);border-radius:6px;width:100%}
+.ctl .rowc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.ctl .rowc input[type=number]{width:96px}
+.mini{display:grid;gap:8px;grid-template-columns:repeat(3,1fr);margin:4px 0 4px}
+.mini div{background:var(--ui-x);border-radius:var(--r);padding:5px 8px;min-width:0}
+.mini .k{font-size:14px;color:var(--mut);line-height:1.2}
+.mini .v{font:600 20px/1.2 var(--serif)}
+.who{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ui)}
+.act{font:600 16px/1.3 var(--font);margin:0 0 2px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:0;list-style:none;counter-reset:s}
+.steps li{flex:1 1 200px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:6px 12px;font-size:15px;font-weight:600;counter-increment:s}
+.steps li::before{content:counter(s);display:inline-block;width:24px;height:24px;line-height:24px;border-radius:50%;background:var(--ui);color:#fff;text-align:center;margin-right:8px;font-size:14px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:4px 0 2px}
+.fbox{background:var(--soft);border-radius:var(--r);padding:6px 12px;min-width:0}
+.fbox.hi{border-left:5px solid var(--hi)}
+.fnum{font:600 24px/1.15 var(--serif)}
+.flab{font-size:14px;color:var(--mut);line-height:1.25}
+.fcol{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));flex:1 1 420px}
+.arr{font-size:22px;color:var(--mut)}
+ul.mt{margin:2px 0 8px;padding-left:20px}
+ul.mt li{margin:3px 0;font-size:15px;line-height:1.35}
+.chk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;margin:2px 0}
+#tip{position:fixed;z-index:100;pointer-events:none;background:#fff;border:1px solid #bbb;border-radius:6px;box-shadow:var(--sh);padding:6px 9px;font-size:14px;max-width:320px;display:none}
+footer{padding:10px 0 24px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);background:var(--panel)}
+footer p{margin:2px 0}
+@media (max-width:980px){
+  .brand{white-space:normal;width:100%;padding-top:6px;font-size:16px}
+  .r3,.r2,.r32{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  h2.ttl{font-size:22px}
+}
+@media (max-width:980px){
+  .fcol{grid-template-columns:1fr}
+  .arr{transform:rotate(90deg);width:100%;text-align:left;padding-left:14px}
+}
+@media (max-width:560px){
+  #seg{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;width:100%}
+  #seg span{white-space:normal;text-align:center;line-height:1.2;padding:6px 8px}
+  .filt{padding-top:6px}
+  #filtlbl{width:100%}
+  .kpi .v{font-size:24px}
+  .fn{font-size:36px}
+  .fn.s2{font-size:30px}
+  .tabs button{padding:10px 10px}
+  .mini{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.fnl-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 6px;font-size:14px}
+.fnl-bar button{background:var(--panel);border:1px solid var(--base);color:var(--fg);border-radius:6px;padding:3px 10px;font:600 14px var(--font);cursor:pointer;line-height:1.3}
+.fnl-bar button:hover:not(:disabled){background:var(--ui-x);border-color:var(--ui);color:var(--ui)}
+.fnl-bar button:disabled{opacity:.45;cursor:default}
+.fnl-bar .fnl-lvl{min-width:48px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;color:var(--mut)}
+.fnl-bar .fnl-hint{color:var(--mut);font-size:14px;margin-left:auto}
+#fnl-box svg{user-select:none}
+#fnl-box.pan svg{cursor:grab;touch-action:none}
+#fnl-box.pan.drag svg{cursor:grabbing}
+@media print{.bar,.skip,button.nx,.fnl-bar{display:none}section.panel{display:block!important;break-inside:avoid}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="hB" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><rect width="3" height="6" fill="#7b8fab"/></pattern>
+    <pattern id="hC" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><rect width="3" height="6" fill="#f47230"/></pattern>
+  </defs>
+</svg>
+<div class="bar"><div class="wrap">
+  <b class="brand">Readmissão em 30 dias após alta cardiovascular</b>
+  <div class="tabs" role="tablist" aria-label="Páginas do dashboard" id="tabs"></div>
+</div></div>
+<header class="top"><div class="wrap">
+  <p class="hd">Study-a-thon (maratona de estudos) de evidências do mundo real (RWE), Brasil 2026 · coorte Nexus Cardiometabólico (Precision Data), que liga registros ambulatoriais e hospitalares do Sistema Único de Saúde (SUS) por paciente · pessoas com 60 anos ou mais (60+), 2022–2025</p></div></header>
+<div class="wrap filt" id="filt"><span id="filtlbl"><b>Afecção</b></span><div class="seg" role="radiogroup" aria-labelledby="filtlbl" id="seg"></div></div>
+<main id="main" class="wrap" tabindex="-1">
+<noscript><p>Este dashboard precisa de JavaScript para desenhar os gráficos. Os mesmos números estão em resumo.md.</p></noscript>
+<section class="panel" id="p-problema" role="tabpanel" aria-labelledby="t-problema"></section>
+<section class="panel" id="p-custo" role="tabpanel" aria-labelledby="t-custo"></section>
+<section class="panel" id="p-quem" role="tabpanel" aria-labelledby="t-quem"></section>
+<section class="panel" id="p-onde" role="tabpanel" aria-labelledby="t-onde"></section>
+<section class="panel" id="p-cenarios" role="tabpanel" aria-labelledby="t-cenarios"></section>
+<section class="panel" id="p-fazer" role="tabpanel" aria-labelledby="t-fazer"></section>
+<section class="panel" id="p-metodos" role="tabpanel" aria-labelledby="t-metodos"></section>
+</main>
+<div id="tip" role="tooltip"></div>
+<footer><div class="wrap">
+  <p><b>Fonte.</b> Coorte Nexus Cardiometabólico (Precision Data): Sistema de Informações Ambulatoriais (SIA) e Sistema de Informações Hospitalares (SIH) do Departamento de Informática do SUS (DATASUS), ligados por Código de Endereçamento Postal (CEP), data de nascimento e sexo. Oliveira et al., <i>Pharmacoepidemiology and Drug Safety</i>, 2026, <a href="https://doi.org/10.1002/pds.70391">https://doi.org/10.1002/pds.70391</a>. Sistema de Informações sobre Mortalidade (SIM) ao lado, nunca somado à Nexus. Só agregados com n ≥ 10; hospitais anônimos.</p>
+  <p>Gerado por <code>entrega/build_dashboard.py</code> a partir de <code>nexus_base/gold</code> (rastreio em <code>entrega/resumo.md</code>). Versão de 07/12/2026.</p>
+</div></footer>
+
+<script>
+"use strict";
+const D = {"anos_periodo":3.9179,"readm":{"Total CV":{"n_altas":105331,"n_readm":13952,"taxa":0.132458630412699,"ic_inf":0.1304248144552515,"ic_sup":0.13451925510510943,"valor_ano":16676353.853941325,"leitos":97.64989517819706,"valor_medio":4682.890937500008,"dias_medio":10.015553325688073,"readm_ano":3561.123689727463,"altas_ano":26884.799266247377,"valor_medio_lc":1893.243690641769,"dias_medio_lc":7.609477448837671,"por_mil":{"readm":132.45863041269902,"valor":620289.3199532923,"dias":1326.646476345995},"taxa_cv":0.0821315662055805},"IC":{"n_altas":24443,"n_readm":4497,"taxa":0.18397905330769546,"ic_inf":0.17917133143052047,"ic_sup":0.18888609485067245,"valor_ano":5019105.946242195,"leitos":34.306079664570234,"valor_medio":4372.732241494378,"dias_medio":10.916611074049365,"readm_ano":1147.8191823899372,"altas_ano":6238.8579664570225,"valor_medio_lc":1463.9684767801855,"dias_medio_lc":8.068730650154798,"por_mil":{"readm":183.97905330769547,"valor":804491.1381581716,"dias":2008.4277707319068},"taxa_cv":0.12179356052857669},"IAM":{"n_altas":13500,"n_readm":1631,"taxa":0.12081481481481482,"ic_inf":0.11542460326498431,"ic_sup":0.12642076909187158,"valor_ano":2294593.59918763,"leitos":10.74283717679944,"valor_medio":5511.898681790311,"dias_medio":9.425505824647455,"readm_ano":416.2982180293501,"altas_ano":3445.7547169811314,"valor_medio_lc":2404.5195620438003,"dias_medio_lc":6.49543795620438,"por_mil":{"readm":120.81481481481481,"valor":665919.018518518,"dias":1138.7407407407406},"taxa_cv":0.08881481481481482},"AVC":{"n_altas":10511,"n_readm":1084,"taxa":0.10313005422890305,"ic_inf":0.09746008559643386,"ic_sup":0.10909001592863334,"valor_ano":726249.0847117406,"leitos":7.784765897973445,"valor_medio":2624.8574630996327,"dias_medio":10.276752767527675,"readm_ano":276.6813417190776,"altas_ano":2682.8390985324945,"valor_medio_lc":1257.7852164009134,"dias_medio_lc":8.80865603644647,"por_mil":{"readm":103.13005422890305,"valor":270701.69251260546,"dias":1059.8420702121587},"taxa_cv":0.03520121777185806},"Outras cap. I":{"n_altas":56877,"n_readm":6740,"taxa":0.11850132742584876,"ic_inf":0.11587086137879449,"ic_sup":0.1211833245423927,"valor_ano":8636405.22379978,"leitos":44.816212438853945,"valor_medio":5020.2173931750685,"dias_medio":9.51513353115727,"readm_ano":1720.3249475890984,"altas_ano":14517.347484276728,"valor_medio_lc":2177.9275915261296,"dias_medio_lc":7.338955162484575,"por_mil":{"readm":118.50132742584876,"valor":594902.4250575814,"dias":1127.5559540763402},"taxa_cv":0.07217328621411115}},"readm_ano":{"Total CV":[{"ano":2022,"n_altas":17975,"n_readm":2339,"taxa":0.13012517385257302,"ic_inf":0.12528561954691497,"ic_sup":0.1351227929728327,"valor_ano":8932390.320000002,"valor":8932390.320000002,"leitos":62.76164383561644,"parcial":false},{"ano":2023,"n_altas":25735,"n_readm":3446,"taxa":0.1339032446085098,"ic_inf":0.12979707665129306,"ic_sup":0.13811869466298396,"valor_ano":15450187.77,"valor":15450187.77,"leitos":98.36712328767123,"parcial":false},{"ano":2024,"n_altas":30667,"n_readm":3979,"taxa":0.12974858968924252,"ic_inf":0.12603399404872961,"ic_sup":0.1335559351692544,"valor_ano":19885460.62595629,"valor":19939941.340000004,"leitos":110.79234972677595,"parcial":false},{"ano":2025,"n_altas":30954,"n_readm":4188,"taxa":0.1352975382826129,"ic_inf":0.13153231491176773,"ic_sup":0.139153274486687,"valor_ano":22894951.789403014,"valor":21013174.930000026,"leitos":120.5223880597015,"parcial":true}],"IC":[{"ano":2022,"n_altas":4576,"n_readm":789,"taxa":0.17242132867132867,"ic_inf":0.1617523095994767,"ic_sup":0.1836398978515408,"valor_ano":3026814.66,"valor":3026814.66,"leitos":23.616438356164384,"parcial":false},{"ano":2023,"n_altas":6132,"n_readm":1107,"taxa":0.1805283757338552,"ic_inf":0.171102247653551,"ic_sup":0.1903545409310826,"valor_ano":4409800.749999999,"valor":4409800.749999999,"leitos":33.50684931506849,"parcial":false},{"ano":2024,"n_altas":6799,"n_readm":1223,"taxa":0.17987939402853362,"ic_inf":0.1709311169423518,"ic_sup":0.1891892186538791,"valor_ano":5433540.756967217,"valor":5448427.170000004,"leitos":36.05464480874317,"parcial":false},{"ano":2025,"n_altas":6936,"n_readm":1378,"taxa":0.1986735870818916,"ic_inf":0.18945127407840415,"ic_sup":0.20822950295835133,"valor_ano":7386220.964626865,"valor":6779134.31,"leitos":44.9134328358209,"parcial":true}],"IAM":[{"ano":2022,"n_altas":2399,"n_readm":317,"taxa":0.13213839099624844,"ic_inf":0.11917329725692706,"ic_sup":0.14627973968067215,"valor_ano":1206352.5499999993,"valor":1206352.5499999993,"leitos":7.219178082191781,"parcial":false},{"ano":2023,"n_altas":3188,"n_readm":406,"taxa":0.1273525721455458,"ic_inf":0.11622703838282197,"ic_sup":0.13937511931823685,"valor_ano":2169451.8199999994,"valor":2169451.8199999994,"leitos":11.638356164383561,"parcial":false},{"ano":2024,"n_altas":3928,"n_readm":446,"taxa":0.11354378818737271,"ic_inf":0.10399746089244115,"ic_sup":0.12384528841872129,"valor_ano":2935857.085928961,"valor":2943900.5299999993,"leitos":13.027322404371585,"parcial":false},{"ano":2025,"n_altas":3985,"n_readm":462,"taxa":0.11593475533249686,"ic_inf":0.10636244499044328,"ic_sup":0.1262468418761999,"valor_ano":2909324.40373134,"valor":2670201.849999997,"leitos":11.11044776119403,"parcial":true}],"AVC":[{"ano":2022,"n_altas":1746,"n_readm":126,"taxa":0.07216494845360824,"ic_inf":0.0609436286921878,"ic_sup":0.08526480525977673,"valor_ano":254100.99999999997,"valor":254100.99999999997,"leitos":3.2958904109589042,"parcial":false},{"ano":2023,"n_altas":2638,"n_readm":248,"taxa":0.09401061410159212,"ic_inf":0.08345641921617096,"ic_sup":0.10574553747949166,"valor_ano":716851.4400000002,"valor":716851.4400000002,"leitos":6.873972602739726,"parcial":false},{"ano":2024,"n_altas":2995,"n_readm":348,"taxa":0.11619365609348915,"ic_inf":0.10520516832126027,"ic_sup":0.12816547719732932,"valor_ano":852025.8825136609,"valor":854360.1999999997,"leitos":9.754098360655737,"parcial":false},{"ano":2025,"n_altas":3132,"n_readm":362,"taxa":0.11558109833971902,"ic_inf":0.10485158041238912,"ic_sup":0.12725249015035867,"valor_ano":1111379.0753731357,"valor":1020032.8500000013,"leitos":11.51641791044776,"parcial":true}]},"readm90":{"taxa":0.24599085625106293,"n_altas":99959,"n_readm":24589},"pred":{"Total CV":{"base":{"n_altas_treino":43710,"n_altas_teste":61621,"n_readm_teste":4779,"prev":0.0775547297187647,"n_pac":47353},"mod":{"ref":{"auc":0.6366758735842768,"lo":0.6276024388185141,"hi":0.6456593414285119,"brier":0.07035066521220627,"incl":0.8455122475581885},"l2":{"auc":0.6614240165094878,"lo":0.6527122478156442,"hi":0.6708458243380558,"brier":0.0695536900599757,"incl":0.8484538251102566},"hgb":{"auc":0.6620995122075627,"lo":0.6530649846354567,"hi":0.6711171616643496,"brier":0.06957530726171217,"incl":0.8770648492765366}},"cap":{"Ref_10":{"modelo":"Referência (FORMULA_BASE)","topo":10,"n_altas":6162,"n_readm":949,"cap":0.19865034526051475,"cap_lo":0.1867833419286776,"cap_hi":0.21043091108717063,"ppv":0.15406273835218512,"lift":1.9865034526051475,"val":0.165574945727334,"val_lo":0.1455573952812954,"val_hi":0.18956491580082957,"valor_total":30209954.130000003},"Ref_20":{"modelo":"Referência (FORMULA_BASE)","topo":20,"n_altas":12324,"n_readm":1627,"cap":0.34045825486503456,"cap_lo":0.3249907640018998,"cap_hi":0.35476777722115077,"ppv":0.13202073968290032,"lift":1.7022912743251728,"val":0.3209343185950742,"val_lo":0.2963298256502628,"val_hi":0.34872553172750886,"valor_total":30209954.130000003},"Log_10":{"modelo":"Logística penalizada (L2)","topo":10,"n_altas":6162,"n_readm":1075,"cap":0.22496338146055667,"cap_lo":0.21393277971559946,"cap_hi":0.23794589924863083,"ppv":0.17446974245792835,"lift":2.2496338146055663,"val":0.20499447477976035,"val_lo":0.18176942863396095,"val_hi":0.2303042992367382,"valor_total":30209954.130000003},"Log_20":{"modelo":"Logística penalizada (L2)","topo":20,"n_altas":12324,"n_readm":1814,"cap":0.3795773174304248,"cap_lo":0.36554240664454374,"cap_hi":0.3935562582439214,"ppv":0.14719008130345174,"lift":1.8978865871521238,"val":0.357153228818888,"val_lo":0.3302018389161316,"val_hi":0.38736485508837964,"valor_total":30209954.130000003},"Gra_10":{"modelo":"Gradient boosting (HGB)","topo":10,"n_altas":6162,"n_readm":1116,"cap":0.2335216572504708,"cap_lo":0.22100789116035574,"cap_hi":0.24538586049058939,"ppv":0.18110709011538273,"lift":2.335216572504708,"val":0.20375646462459554,"val_lo":0.1799836008383209,"val_hi":0.22759750612208693,"valor_total":30209954.130000003},"Gra_20":{"modelo":"Gradient boosting (HGB)","topo":20,"n_altas":12324,"n_readm":1832,"cap":0.3833437957731743,"cap_lo":0.3699310296693665,"cap_hi":0.3973519803376165,"ppv":0.14865062235276935,"lift":1.9167189788658714,"val":0.37975680004781254,"val_lo":0.3520618398972496,"val_hi":0.409230648151338,"valor_total":30209954.130000003}},"cal":[{"faixa":1,"n":6163,"nr":169,"prev":0.023944008341082373,"obs":0.027421710206068473},{"faixa":2,"n":6162,"nr":218,"prev":0.03362547885321215,"obs":0.03537812398571892},{"faixa":3,"n":6162,"nr":287,"prev":0.042449689681014216,"obs":0.046575787082116196},{"faixa":4,"n":6162,"nr":348,"prev":0.051618968173512386,"obs":0.05647517039922103},{"faixa":5,"n":6162,"nr":403,"prev":0.061845861349505496,"obs":0.06540084388185655},{"faixa":6,"n":6162,"nr":436,"prev":0.07224948994269459,"obs":0.07075624797143784},{"faixa":7,"n":6162,"nr":501,"prev":0.08333303337384668,"obs":0.0813047711781889},{"faixa":8,"n":6162,"nr":585,"prev":0.09796541407528185,"obs":0.0949367088607595},{"faixa":9,"n":6162,"nr":716,"prev":0.1226495156743635,"obs":0.11619604024667315},{"faixa":10,"n":6162,"nr":1116,"prev":0.20289904017847812,"obs":0.18111002921129504}]},"IC":{"base":{"n_altas_treino":10708,"n_altas_teste":13735,"n_readm_teste":1605,"prev":0.11685475063705861,"n_pac":10517},"mod":{"ref":{"auc":0.610519270724986,"lo":0.5952568310315931,"hi":0.6259498866638434,"brier":0.10165856093650255,"incl":0.7675907455313357},"l2":{"auc":0.6247622202874878,"lo":0.6083966096386163,"hi":0.6418985834027522,"brier":0.10028179245871935,"incl":0.8523696799429044},"hgb":{"auc":0.6258759595554905,"lo":0.6084571515170002,"hi":0.6414890125569169,"brier":0.10023950916226704,"incl":0.9515862851241377}},"cap":{"Ref_10":{"modelo":"Referência (FORMULA_BASE)","topo":10,"n_altas":1374,"n_readm":293,"cap":0.18260643821391484,"cap_lo":0.16273252156633733,"cap_hi":0.20539538076676883,"ppv":0.2133842980220847,"lift":1.8260643821391482,"val":0.14164180643715177,"val_lo":0.10981029977261064,"val_hi":0.1824247017005502,"valor_total":8890458.280000001},"Ref_20":{"modelo":"Referência (FORMULA_BASE)","topo":20,"n_altas":2747,"n_readm":505,"cap":0.3149087672452158,"cap_lo":0.2899763924455826,"cap_hi":0.335504850325767,"ppv":0.18399292734931613,"lift":1.574543836226079,"val":0.27378243269977814,"val_lo":0.22218709119210725,"val_hi":0.3191066402664621,"valor_total":8890458.280000001},"Log_10":{"modelo":"Logística penalizada (L2)","topo":10,"n_altas":1374,"n_readm":344,"cap":0.21433021806853583,"cap_lo":0.19222064129747424,"cap_hi":0.2366427139037433,"ppv":0.2504550418638515,"lift":2.143302180685358,"val":0.17600344444786034,"val_lo":0.1356047169478963,"val_hi":0.22784737641250938,"valor_total":8890458.280000001},"Log_20":{"modelo":"Logística penalizada (L2)","topo":20,"n_altas":2747,"n_readm":544,"cap":0.33894080996884735,"cap_lo":0.31421932032011607,"cap_hi":0.36322412670861354,"ppv":0.19803421914816163,"lift":1.6947040498442367,"val":0.2996760151266353,"val_lo":0.2456871058320904,"val_hi":0.34799562679433854,"valor_total":8890458.280000001},"Gra_10":{"modelo":"Gradient boosting (HGB)","topo":10,"n_altas":1374,"n_readm":341,"cap":0.21246105919003117,"cap_lo":0.1904021326413279,"cap_hi":0.2334785047336733,"ppv":0.2482708409173644,"lift":2.1246105919003115,"val":0.17864801228221952,"val_lo":0.1296144503585909,"val_hi":0.22337549479046587,"valor_total":8890458.280000001},"Gra_20":{"modelo":"Gradient boosting (HGB)","topo":20,"n_altas":2747,"n_readm":566,"cap":0.3526479750778816,"cap_lo":0.32848575690244347,"cap_hi":0.37737722816399294,"ppv":0.20604295595194758,"lift":1.7632398753894079,"val":0.3071996407816223,"val_lo":0.2564339111319207,"val_hi":0.35860489171492504,"valor_total":8890458.280000001}},"cal":[{"faixa":1,"n":1374,"nr":102,"prev":0.057402612479975273,"obs":0.07423580786026202},{"faixa":2,"n":1373,"nr":107,"prev":0.0712056378834355,"obs":0.07793153678077203},{"faixa":3,"n":1374,"nr":110,"prev":0.07822824908779043,"obs":0.08005822416302766},{"faixa":4,"n":1373,"nr":112,"prev":0.08583590640316702,"obs":0.08157319737800436},{"faixa":5,"n":1374,"nr":123,"prev":0.09341811594251517,"obs":0.08951965065502183},{"faixa":6,"n":1373,"nr":143,"prev":0.10313107511854624,"obs":0.10415149308084487},{"faixa":7,"n":1373,"nr":162,"prev":0.11809698239995596,"obs":0.11798980335032774},{"faixa":8,"n":1374,"nr":180,"prev":0.13630090840919182,"obs":0.13100436681222707},{"faixa":9,"n":1373,"nr":225,"prev":0.16325408043202835,"obs":0.1638747268754552},{"faixa":10,"n":1374,"nr":341,"prev":0.24511811873426265,"obs":0.24818049490538574}]},"IAM":{"base":{"n_altas_treino":5587,"n_altas_teste":7913,"n_readm_teste":646,"prev":0.08163781119676482,"n_pac":7248},"mod":{"ref":{"auc":0.5565898431392431,"lo":0.5307292854597637,"hi":0.5811366473260111,"brier":0.07527856185707202,"incl":0.46713892513237315},"l2":{"auc":0.5639633936182948,"lo":0.5409648471015517,"hi":0.587639279998967,"brier":0.07475604966587768,"incl":0.6512366322235871},"hgb":{"auc":0.5647314229770185,"lo":0.5383431481749325,"hi":0.5902724663532903,"brier":0.07498517230238888,"incl":0.6816442195181845}},"cap":{"Ref_10":{"modelo":"Referência (FORMULA_BASE)","topo":10,"n_altas":791,"n_readm":107,"cap":0.16613777089783285,"cap_lo":0.1384950396825397,"cap_hi":0.19460027441756272,"ppv":0.13563123973208646,"lift":1.6613777089783284,"val":0.17772127662606352,"val_lo":0.1311453476269553,"val_hi":0.22652124501336443,"valor_total":4483556.59},"Ref_20":{"modelo":"Referência (FORMULA_BASE)","topo":20,"n_altas":1583,"n_readm":168,"cap":0.26006191950464397,"cap_lo":0.22698526566344673,"cap_hi":0.2937368979305227,"ppv":0.10615442941994185,"lift":1.3003095975232197,"val":0.2969845485991736,"val_lo":0.24400029573958595,"val_hi":0.36212476735946436,"valor_total":4483556.59},"Log_10":{"modelo":"Logística penalizada (L2)","topo":10,"n_altas":791,"n_readm":98,"cap":0.15170278637770898,"cap_lo":0.1223883364598108,"cap_hi":0.1767973819562812,"ppv":0.1238468343232655,"lift":1.5170278637770898,"val":0.13915676483075237,"val_lo":0.10260225242265572,"val_hi":0.18207306941774426,"valor_total":4483556.59},"Log_20":{"modelo":"Logística penalizada (L2)","topo":20,"n_altas":1583,"n_readm":176,"cap":0.2724458204334365,"cap_lo":0.24024050632911392,"cap_hi":0.3067361050897425,"ppv":0.1112094022494629,"lift":1.3622291021671824,"val":0.3150931680333715,"val_lo":0.2523100770036994,"val_hi":0.37471226066679997,"valor_total":4483556.59},"Gra_10":{"modelo":"Gradient boosting (HGB)","topo":10,"n_altas":791,"n_readm":100,"cap":0.15479876160990713,"cap_lo":0.12697754638305847,"cap_hi":0.1799853894192692,"ppv":0.126374320738026,"lift":1.5479876160990713,"val":0.1365115344735729,"val_lo":0.10035971734112424,"val_hi":0.18537322303104642,"valor_total":4483556.59},"Gra_20":{"modelo":"Gradient boosting (HGB)","topo":20,"n_altas":1583,"n_readm":179,"cap":0.2764705882352943,"cap_lo":0.24549454115709987,"cap_hi":0.31234388259372037,"ppv":0.11285226841905732,"lift":1.3823529411764715,"val":0.28336241117902355,"val_lo":0.2276965647575065,"val_hi":0.34347346277661384,"valor_total":4483556.59}},"cal":[{"faixa":1,"n":792,"nr":55,"prev":0.06253694752378029,"obs":0.06944444444444445},{"faixa":2,"n":791,"nr":57,"prev":0.06591400931235308,"obs":0.07206068268015171},{"faixa":3,"n":791,"nr":41,"prev":0.07143231311821968,"obs":0.051833122629582805},{"faixa":4,"n":791,"nr":54,"prev":0.07542800846785866,"obs":0.06826801517067003},{"faixa":5,"n":792,"nr":60,"prev":0.08099296453448195,"obs":0.07575757575757576},{"faixa":6,"n":791,"nr":62,"prev":0.08905923037226833,"obs":0.07838179519595449},{"faixa":7,"n":791,"nr":68,"prev":0.0970800232549817,"obs":0.08596713021491782},{"faixa":8,"n":791,"nr":70,"prev":0.10477148519817149,"obs":0.08849557522123894},{"faixa":9,"n":791,"nr":79,"prev":0.1224401881915181,"obs":0.09987357774968394},{"faixa":10,"n":792,"nr":100,"prev":0.16179401054454298,"obs":0.12626262626262627}]},"AVC":{"base":{"n_altas_treino":4384,"n_altas_teste":6127,"n_readm_teste":215,"prev":0.035090582666884286,"n_pac":5649},"mod":{"ref":{"auc":0.5057494414198949,"lo":0.4677002102549187,"hi":0.5432968992621634,"brier":0.03413146481759937,"incl":0.04474396429520227},"l2":{"auc":0.5313630928029707,"lo":0.492446864142782,"hi":0.5693554880028414,"brier":0.033846742989260825,"incl":0.6983379237067724},"hgb":{"auc":0.49670634421122195,"lo":0.4534155974147614,"hi":0.5395457165782382,"brier":0.03388404146944471,"incl":0.3494481831854082}},"cap":{"Ref_10":{"modelo":"Referência (FORMULA_BASE)","topo":10,"n_altas":613,"n_readm":23,"cap":0.10697674418604651,"cap_lo":0.06937875375375376,"cap_hi":0.15020774084607177,"ppv":0.037538762852945974,"lift":1.069767441860465,"val":0.07572384702124768,"val_lo":0.03121031054752825,"val_hi":0.14689018029720877,"valor_total":778115.3799999999},"Ref_20":{"modelo":"Referência (FORMULA_BASE)","topo":20,"n_altas":1225,"n_readm":46,"cap":0.21395348837209302,"cap_lo":0.15989175257731958,"cap_hi":0.26075387266171174,"ppv":0.037538762852945974,"lift":1.069767441860465,"val":0.12127386558019199,"val_lo":0.061285563027155876,"val_hi":0.2017798707738922,"valor_total":778115.3799999999},"Log_10":{"modelo":"Logística penalizada (L2)","topo":10,"n_altas":613,"n_readm":26,"cap":0.12093023255813953,"cap_lo":0.07980721175471038,"cap_hi":0.16630184331797232,"ppv":0.042435123225069364,"lift":1.2093023255813953,"val":0.07861028270640273,"val_lo":0.034394366557858685,"val_hi":0.1365230601726064,"valor_total":778115.3799999999},"Log_20":{"modelo":"Logística penalizada (L2)","topo":20,"n_altas":1225,"n_readm":50,"cap":0.23255813953488372,"cap_lo":0.17804288842345772,"cap_hi":0.29395305969097846,"ppv":0.04080300310102823,"lift":1.1627906976744184,"val":0.16428595718028347,"val_lo":0.10127601506465453,"val_hi":0.26106690263155236,"valor_total":778115.3799999999},"Gra_10":{"modelo":"Gradient boosting (HGB)","topo":10,"n_altas":613,"n_readm":26,"cap":0.12137873754152825,"cap_lo":0.08437051871631311,"cap_hi":0.1622381860048877,"ppv":0.042592506237030474,"lift":1.2137873754152824,"val":0.08901904822356072,"val_lo":0.04350088003037701,"val_hi":0.16104041985719109,"valor_total":778115.3799999999},"Gra_20":{"modelo":"Gradient boosting (HGB)","topo":20,"n_altas":1225,"n_readm":46,"cap":0.21346264225630876,"cap_lo":0.16371528958569473,"cap_hi":0.2654802250910896,"ppv":0.03745264247193274,"lift":1.0673132112815438,"val":0.16942628881899616,"val_lo":0.09218097434523516,"val_hi":0.2801530320378176,"valor_total":778115.3799999999}},"cal":[{"faixa":1,"n":613,"nr":23,"prev":0.028418476976890948,"obs":0.037520391517128875},{"faixa":2,"n":613,"nr":21,"prev":0.029246773848727287,"obs":0.03425774877650897},{"faixa":3,"n":612,"nr":24,"prev":0.03031891788581417,"obs":0.0392156862745098},{"faixa":4,"n":613,"nr":29,"prev":0.03047657416089954,"obs":0.04730831973898858},{"faixa":5,"n":613,"nr":14,"prev":0.031098282797684947,"obs":0.022838499184339316},{"faixa":6,"n":612,"nr":18,"prev":0.03174759457540179,"obs":0.029411764705882353},{"faixa":7,"n":613,"nr":19,"prev":0.033086678471762575,"obs":0.03099510603588907},{"faixa":8,"n":612,"nr":20,"prev":0.03474756437592447,"obs":0.032679738562091505},{"faixa":9,"n":613,"nr":21,"prev":0.037098638603312556,"obs":0.03425774877650897},{"faixa":10,"n":613,"nr":26,"prev":0.052757122887807,"obs":0.04241435562805873}]}},"decisao":[{"limiar":0.025,"bl":0.05388689087428153,"todos":0.05390228689104072,"modelo":"ref"},{"limiar":0.025,"bl":0.05422851600291109,"todos":0.05390228689104072,"modelo":"hgb"},{"limiar":0.05,"bl":0.03139394550217415,"todos":0.029004978651331267,"modelo":"ref"},{"limiar":0.05,"bl":0.03315855240737308,"todos":0.029004978651331267,"modelo":"hgb"},{"limiar":0.075,"bl":0.016607185072480997,"todos":0.0027618699662321222,"modelo":"ref"},{"limiar":0.075,"bl":0.01887869921494822,"todos":0.0027618699662321222,"modelo":"hgb"},{"limiar":0.1,"bl":0.006826677052736353,"todos":-0.024939189201372544,"modelo":"ref"},{"limiar":0.1,"bl":0.010634902603549656,"todos":-0.024939189201372544,"modelo":"hgb"},{"limiar":0.125,"bl":0.0029094905030057003,"todos":-0.05422316603569746,"modelo":"ref"},{"limiar":0.125,"bl":0.006287281469443393,"todos":-0.05422316603569746,"modelo":"hgb"},{"limiar":0.15,"bl":0.0011903886852934979,"todos":-0.08522972974262977,"modelo":"ref"},{"limiar":0.15,"bl":0.0039014583454647332,"todos":-0.08522972974262977,"modelo":"hgb"},{"limiar":0.175,"bl":0.00017703527870516385,"todos":-0.11811547912877005,"modelo":"ref"},{"limiar":0.175,"bl":0.0023334233262666763,"todos":-0.11811547912877005,"modelo":"hgb"},{"limiar":0.2,"bl":-0.0004543905486765875,"todos":-0.1530565878515441,"modelo":"ref"},{"limiar":0.2,"bl":0.0009818081498190537,"todos":-0.1530565878515441,"modelo":"hgb"},{"limiar":0.225,"bl":-0.0006077735334257118,"todos":-0.19025196165320685,"modelo":"ref"},{"limiar":0.225,"bl":0.00036906144794584574,"todos":-0.19025196165320685,"modelo":"hgb"},{"limiar":0.25,"bl":-0.0002001482178694494,"todos":-0.22992702704164703,"modelo":"ref"},{"limiar":0.25,"bl":0.0001893293952819116,"todos":-0.22992702704164703,"modelo":"hgb"},{"limiar":0.275,"bl":-9.009467775484068e-05,"todos":-0.2723383038361867,"modelo":"ref"},{"limiar":0.275,"bl":3.0218090675535915e-05,"todos":-0.2723383038361867,"modelo":"hgb"}],"importancia":[{"item":"Internação índice","v":0.09763540319127335},{"item":"Histórico hospitalar 12 m","v":0.030714333814011712},{"item":"Perfil (idade, sexo, UF)","v":0.017229720371597423},{"item":"Comorbidades cardiometabólicas","v":0.002690980806020001},{"item":"Histórico ambulatorial (SIA)","v":0.00030699726057400084}],"subgrupos":[{"dim":"ano_alta","sub":"2025","n":30954,"auc":0.6624308346394421,"lo":0.6515428527737432,"hi":0.6739476235391572,"cap20":0.3787251655629139},{"dim":"ano_alta","sub":"2024","n":30667,"auc":0.6617775867092712,"lo":0.651067306764855,"hi":0.6747221235979384,"cap20":0.38933559035124843},{"dim":"sexo","sub":"MASCULINO","n":33346,"auc":0.6546131787204218,"lo":0.6431597533006942,"hi":0.6649526407553787,"cap20":0.3682055100521221},{"dim":"sexo","sub":"FEMININO","n":28275,"auc":0.6702775525199162,"lo":0.6581091083573934,"hi":0.683502077141111,"cap20":0.39942666029622553},{"dim":"faixa_idade","sub":"65-69","n":14310,"auc":0.6718703163772336,"lo":0.6558525180398431,"hi":0.6898142567949189,"cap20":0.41154903758020167},{"dim":"faixa_idade","sub":"60-64","n":13984,"auc":0.6736389705910484,"lo":0.6542511963835932,"hi":0.6902156106060334,"cap20":0.3932898415657036},{"dim":"faixa_idade","sub":"70-74","n":13505,"auc":0.6608595059069224,"lo":0.6434052059243917,"hi":0.6778165544914594,"cap20":0.3774283071230342},{"dim":"faixa_idade","sub":"75-79","n":10151,"auc":0.6426047954030512,"lo":0.6231099901540053,"hi":0.6649952189833858,"cap20":0.3612217795484728},{"dim":"faixa_idade","sub":"80-84","n":5760,"auc":0.65513626743685,"lo":0.6324799359560335,"hi":0.6868863434840098,"cap20":0.3778801843317972},{"dim":"faixa_idade","sub":"85+","n":3911,"auc":0.6441124339779479,"lo":0.6129779292012586,"hi":0.6755038427055138,"cap20":0.3400576368876081},{"dim":"regiao","sub":"Sudeste","n":35268,"auc":0.6633590134804346,"lo":0.651323667455963,"hi":0.6745142688938546,"cap20":0.38481973434535105},{"dim":"regiao","sub":"Sul","n":15968,"auc":0.6460941231259253,"lo":0.6255943400369939,"hi":0.6625114435104468,"cap20":0.36113074204947},{"dim":"regiao","sub":"Nordeste","n":5419,"auc":0.6644950386454388,"lo":0.6358820379871166,"hi":0.6991734526300102,"cap20":0.4028985507246377},{"dim":"regiao","sub":"Centro-Oeste","n":3284,"auc":0.643839806041194,"lo":0.6040473590318264,"hi":0.6848621939879241,"cap20":0.3728813559322034},{"dim":"regiao","sub":"Norte","n":1682,"auc":0.7152317734944854,"lo":0.6804829859119281,"hi":0.7570912411666677,"cap20":0.4594594594594595}],"pred_extra":{"embaralhado":0.4949853672355406,"vazamento":0.7149367770968891},"hosp":{"Total CV":{"estrato":"principal","rotulo":"Principal: readmissão 30 d qualquer causa, >= 200 altas","hospitais":134,"n_altas":64404,"n_readm":8541,"taxa":0.13261598658468418,"taxa_p10":0.07532867883046038,"taxa_p50":0.12708220476706392,"taxa_p90":0.18333870338652514,"oe_enc_p10":0.7380470015587494,"oe_enc_p90":1.2683703936926771,"icc":0.02842271252103693,"icc_lo":0.021119829860283327,"icc_hi":0.03846918365579159,"mor":1.3443620205245232,"mor_lo":1.2893425032946044,"mor_hi":1.4134908864513276,"phi":3.0663369074108062,"tau":0.3102296691438729,"sinais":{"sem":[22,27],"mult":[8,3],"re":[6,4],"re998":[2,1],"fdr":[2,0]},"pts":[[17.3,0.98,"dentro","dentro"],[19.5,0.51,"dentro","dentro"],[21.9,0.55,"dentro","dentro"],[22.9,1.31,"dentro","dentro"],[23.6,1.1,"dentro","dentro"],[25.1,0.76,"dentro","dentro"],[25.6,1.48,"dentro","dentro"],[26.0,1.04,"dentro","dentro"],[26.0,0.54,"dentro","dentro"],[26.0,0.81,"dentro","dentro"],[27.0,1.22,"dentro","dentro"],[27.3,0.62,"dentro","dentro"],[27.8,3.09,"acima","acima"],[28.8,1.04,"dentro","dentro"],[29.2,0.96,"dentro","dentro"],[29.9,0.97,"dentro","dentro"],[29.9,0.94,"dentro","dentro"],[30.3,0.63,"dentro","dentro"],[30.4,0.76,"dentro","dentro"],[30.4,1.08,"dentro","dentro"],[30.7,0.59,"dentro","dentro"],[31.1,0.58,"dentro","dentro"],[31.8,1.32,"dentro","dentro"],[32.0,0.94,"dentro","dentro"],[32.1,0.72,"dentro","dentro"],[32.6,0.71,"dentro","dentro"],[32.6,0.95,"dentro","dentro"],[32.8,1.56,"acima","dentro"],[33.3,0.66,"dentro","dentro"],[33.5,1.16,"dentro","dentro"],[34.7,1.21,"dentro","dentro"],[34.7,1.62,"acima","dentro"],[35.0,0.89,"dentro","dentro"],[35.3,0.77,"dentro","dentro"],[35.6,0.7,"dentro","dentro"],[35.7,1.04,"dentro","dentro"],[36.2,1.11,"dentro","dentro"],[36.7,1.17,"dentro","dentro"],[37.3,1.15,"dentro","dentro"],[37.3,1.1,"dentro","dentro"],[37.5,0.85,"dentro","dentro"],[37.5,1.23,"dentro","dentro"],[38.6,0.98,"dentro","dentro"],[39.1,0.64,"dentro","dentro"],[40.6,1.5,"acima","dentro"],[40.6,1.23,"dentro","dentro"],[40.7,0.32,"abaixo","abaixo"],[40.7,1.01,"dentro","dentro"],[41.0,0.71,"dentro","dentro"],[41.2,0.9,"dentro","dentro"],[42.3,0.61,"dentro","dentro"],[42.5,1.32,"dentro","dentro"],[42.6,1.03,"dentro","dentro"],[42.7,0.96,"dentro","dentro"],[42.8,0.84,"dentro","dentro"],[43.2,0.93,"dentro","dentro"],[43.4,0.83,"dentro","dentro"],[43.8,0.82,"dentro","dentro"],[44.3,0.77,"dentro","dentro"],[44.4,1.22,"dentro","dentro"],[45.0,1.09,"dentro","dentro"],[45.1,1.35,"dentro","dentro"],[45.6,1.32,"dentro","dentro"],[46.0,1.5,"acima","dentro"],[48.9,1.84,"acima","acima"],[52.5,1.14,"dentro","dentro"],[52.7,1.39,"dentro","dentro"],[53.6,1.08,"dentro","dentro"],[53.9,0.85,"dentro","dentro"],[54.1,0.98,"dentro","dentro"],[54.4,0.9,"dentro","dentro"],[55.1,0.84,"dentro","dentro"],[55.2,0.9,"dentro","dentro"],[55.7,0.65,"dentro","dentro"],[55.8,1.04,"dentro","dentro"],[56.0,0.73,"dentro","dentro"],[56.1,0.94,"dentro","dentro"],[56.4,0.99,"dentro","dentro"],[56.6,0.72,"dentro","dentro"],[57.2,1.08,"dentro","dentro"],[58.9,1.0,"dentro","dentro"],[59.2,1.11,"dentro","dentro"],[59.3,0.61,"dentro","dentro"],[59.4,0.82,"dentro","dentro"],[60.6,0.97,"dentro","dentro"],[61.0,0.69,"dentro","dentro"],[61.0,1.38,"dentro","dentro"],[61.9,0.95,"dentro","dentro"],[63.0,1.11,"dentro","dentro"],[64.4,1.21,"dentro","dentro"],[64.5,1.21,"dentro","dentro"],[65.0,0.75,"dentro","dentro"],[65.6,0.75,"dentro","dentro"],[66.8,0.91,"dentro","dentro"],[67.9,0.93,"dentro","dentro"],[68.2,1.35,"dentro","dentro"],[69.5,1.21,"dentro","dentro"],[69.8,0.8,"dentro","dentro"],[70.1,1.0,"dentro","dentro"],[70.3,1.32,"dentro","dentro"],[72.2,0.96,"dentro","dentro"],[73.8,1.04,"dentro","dentro"],[75.0,1.09,"dentro","dentro"],[75.8,0.61,"abaixo","dentro"],[75.9,1.08,"dentro","dentro"],[76.8,1.29,"dentro","dentro"],[77.4,0.72,"dentro","dentro"],[78.2,1.28,"dentro","dentro"],[80.1,1.31,"dentro","dentro"],[81.3,0.92,"dentro","dentro"],[82.8,1.24,"dentro","dentro"],[89.2,0.9,"dentro","dentro"],[89.9,1.02,"dentro","dentro"],[90.2,1.14,"dentro","dentro"],[92.4,0.97,"dentro","dentro"],[93.4,0.91,"dentro","dentro"],[97.4,0.84,"dentro","dentro"],[103.7,0.9,"dentro","dentro"],[104.7,0.91,"dentro","dentro"],[113.0,0.92,"dentro","dentro"],[119.6,1.35,"dentro","dentro"],[122.7,1.33,"dentro","dentro"],[137.2,0.74,"dentro","dentro"],[138.2,1.01,"dentro","dentro"],[150.7,1.22,"dentro","dentro"],[162.1,1.1,"dentro","dentro"],[190.4,0.82,"dentro","dentro"],[201.9,1.15,"dentro","dentro"],[236.2,0.85,"dentro","dentro"],[292.2,0.78,"dentro","dentro"],[298.6,1.06,"dentro","dentro"],[340.4,0.98,"dentro","dentro"]],"lim95":[[13.9,0.413,1.587],[14.7,0.424,1.576],[15.5,0.435,1.565],[16.4,0.446,1.554],[17.4,0.456,1.544],[18.4,0.466,1.534],[19.5,0.475,1.525],[20.6,0.484,1.516],[21.8,0.493,1.507],[23.1,0.501,1.499],[24.4,0.509,1.491],[25.8,0.517,1.483],[27.3,0.524,1.476],[28.9,0.531,1.469],[30.6,0.538,1.462],[32.4,0.545,1.455],[34.3,0.551,1.449],[36.3,0.557,1.443],[38.4,0.563,1.437],[40.7,0.568,1.432],[43.0,0.574,1.426],[45.5,0.579,1.421],[48.2,0.583,1.417],[51.0,0.588,1.412],[54.0,0.592,1.408],[57.1,0.597,1.403],[60.4,0.601,1.399],[63.9,0.604,1.396],[67.7,0.608,1.392],[71.6,0.611,1.389],[75.8,0.615,1.385],[80.2,0.618,1.382],[84.9,0.621,1.379],[89.8,0.624,1.376],[95.0,0.627,1.373],[100.6,0.629,1.371],[106.4,0.632,1.368],[112.6,0.634,1.366],[119.2,0.636,1.364],[126.2,0.638,1.362],[133.5,0.64,1.36],[141.3,0.642,1.358],[149.5,0.644,1.356],[158.2,0.646,1.354],[167.4,0.647,1.353],[177.2,0.649,1.351],[187.5,0.65,1.35],[198.4,0.652,1.348],[210.0,0.653,1.347],[222.2,0.654,1.346],[235.2,0.656,1.344],[248.9,0.657,1.343],[263.4,0.658,1.342],[278.7,0.659,1.341],[295.0,0.66,1.34],[312.2,0.661,1.339],[330.3,0.662,1.338],[349.6,0.662,1.338],[370.0,0.663,1.337],[391.5,0.664,1.336]],"lim998":[[13.9,0.074,1.926],[14.7,0.092,1.908],[15.5,0.109,1.891],[16.4,0.126,1.874],[17.4,0.142,1.858],[18.4,0.158,1.842],[19.5,0.172,1.828],[20.6,0.187,1.813],[21.8,0.2,1.8],[23.1,0.214,1.786],[24.4,0.226,1.774],[25.8,0.238,1.762],[27.3,0.25,1.75],[28.9,0.261,1.739],[30.6,0.272,1.728],[32.4,0.282,1.718],[34.3,0.292,1.708],[36.3,0.302,1.698],[38.4,0.311,1.689],[40.7,0.319,1.681],[43.0,0.328,1.672],[45.5,0.336,1.664],[48.2,0.343,1.657],[51.0,0.35,1.65],[54.0,0.357,1.643],[57.1,0.364,1.636],[60.4,0.37,1.63],[63.9,0.376,1.624],[67.7,0.382,1.618],[71.6,0.387,1.613],[75.8,0.393,1.607],[80.2,0.398,1.602],[84.9,0.402,1.598],[89.8,0.407,1.593],[95.0,0.411,1.589],[100.6,0.415,1.585],[106.4,0.419,1.581],[112.6,0.423,1.577],[119.2,0.426,1.574],[126.2,0.43,1.57],[133.5,0.433,1.567],[141.3,0.436,1.564],[149.5,0.439,1.561],[158.2,0.442,1.558],[167.4,0.444,1.556],[177.2,0.447,1.553],[187.5,0.449,1.551],[198.4,0.451,1.549],[210.0,0.453,1.547],[222.2,0.455,1.545],[235.2,0.457,1.543],[248.9,0.459,1.541],[263.4,0.461,1.539],[278.7,0.462,1.538],[295.0,0.464,1.536],[312.2,0.465,1.535],[330.3,0.466,1.534],[349.6,0.468,1.532],[370.0,0.469,1.531],[391.5,0.47,1.53]]},"IC":{"estrato":"grupo_IC","rotulo":"Só IC, >= 50 altas","hospitais":110,"n_altas":12902,"n_readm":2467,"taxa":0.19121066501317624,"taxa_p10":0.10772027373823781,"taxa_p50":0.18968253968253967,"taxa_p90":0.26132561132561133,"oe_enc_p10":0.9141862067254213,"oe_enc_p90":1.0818505822434255,"icc":0.009084288627628476,"icc_lo":0.0027533185051794606,"icc_hi":0.01902507429103856,"mor":1.1801668437288018,"mor_lo":1.095169258683246,"mor_hi":1.27244815872165,"phi":1.0,"tau":0.1736666193556824,"sinais":{"sem":[5,5],"mult":[5,5],"re":[5,5],"re998":[2,0],"fdr":[1,0]},"pts":[[8.7,1.26,"dentro","dentro"],[9.5,1.15,"dentro","dentro"],[9.7,1.34,"dentro","dentro"],[9.7,1.44,"dentro","dentro"],[9.8,1.33,"dentro","dentro"],[9.9,1.32,"dentro","dentro"],[9.9,1.11,"dentro","dentro"],[10.2,1.08,"dentro","dentro"],[10.3,1.27,"dentro","dentro"],[10.4,1.25,"dentro","dentro"],[10.5,1.05,"dentro","dentro"],[10.7,1.31,"dentro","dentro"],[10.8,1.02,"dentro","dentro"],[10.9,1.01,"dentro","dentro"],[10.9,1.1,"dentro","dentro"],[11.1,1.17,"dentro","dentro"],[11.1,1.08,"dentro","dentro"],[11.2,0.89,"dentro","dentro"],[11.7,1.02,"dentro","dentro"],[11.8,1.02,"dentro","dentro"],[11.8,1.36,"dentro","dentro"],[12.1,1.08,"dentro","dentro"],[12.5,1.36,"dentro","dentro"],[12.8,0.78,"dentro","dentro"],[13.4,1.2,"dentro","dentro"],[13.4,0.75,"dentro","dentro"],[13.5,0.96,"dentro","dentro"],[13.7,1.02,"dentro","dentro"],[13.9,0.86,"dentro","dentro"],[14.1,1.35,"dentro","dentro"],[14.3,1.05,"dentro","dentro"],[14.7,0.68,"dentro","dentro"],[14.9,1.14,"dentro","dentro"],[15.0,0.8,"dentro","dentro"],[15.2,1.91,"acima","acima"],[15.4,0.78,"dentro","dentro"],[15.4,1.42,"dentro","dentro"],[15.5,1.42,"dentro","dentro"],[15.5,1.1,"dentro","dentro"],[15.7,1.59,"acima","dentro"],[15.8,1.01,"dentro","dentro"],[16.6,1.21,"dentro","dentro"],[16.7,1.02,"dentro","dentro"],[16.9,1.3,"dentro","dentro"],[17.0,1.35,"dentro","dentro"],[17.0,1.12,"dentro","dentro"],[17.8,0.9,"dentro","dentro"],[18.0,1.28,"dentro","dentro"],[18.5,1.24,"dentro","dentro"],[18.7,0.86,"dentro","dentro"],[19.1,1.2,"dentro","dentro"],[20.2,1.63,"acima","acima"],[20.4,1.42,"acima","dentro"],[20.8,0.86,"dentro","dentro"],[21.7,1.11,"dentro","dentro"],[22.7,0.92,"dentro","dentro"],[23.0,0.83,"dentro","dentro"],[23.4,0.9,"dentro","dentro"],[24.0,1.17,"dentro","dentro"],[24.3,0.9,"dentro","dentro"],[24.6,0.86,"dentro","dentro"],[30.2,0.93,"dentro","dentro"],[31.0,1.19,"dentro","dentro"],[31.2,1.06,"dentro","dentro"],[31.5,1.08,"dentro","dentro"],[32.4,0.93,"dentro","dentro"],[32.5,0.55,"abaixo","dentro"],[33.1,0.94,"dentro","dentro"],[33.5,0.87,"dentro","dentro"],[35.3,0.77,"dentro","dentro"],[35.6,1.07,"dentro","dentro"],[36.4,1.02,"dentro","dentro"],[36.9,0.87,"dentro","dentro"],[38.5,1.07,"dentro","dentro"],[38.7,0.98,"dentro","dentro"],[39.7,0.98,"dentro","dentro"],[43.0,0.98,"dentro","dentro"],[49.6,1.01,"dentro","dentro"],[51.4,0.91,"dentro","dentro"],[52.2,0.84,"dentro","dentro"],[61.1,0.97,"dentro","dentro"],[69.5,0.89,"dentro","dentro"],[79.4,1.11,"dentro","dentro"],[80.4,1.22,"acima","dentro"],[91.2,1.11,"dentro","dentro"],[94.1,0.75,"abaixo","dentro"],[121.1,1.11,"dentro","dentro"]],"lim95":[[3.0,-0.014,2.014],[3.2,0.018,1.982],[3.4,0.05,1.95],[3.7,0.08,1.92],[3.9,0.109,1.891],[4.2,0.138,1.862],[4.5,0.165,1.835],[4.8,0.192,1.808],[5.1,0.218,1.782],[5.4,0.243,1.757],[5.8,0.267,1.733],[6.2,0.29,1.71],[6.6,0.313,1.687],[7.0,0.335,1.665],[7.5,0.356,1.644],[8.0,0.377,1.623],[8.5,0.397,1.603],[9.1,0.416,1.584],[9.7,0.435,1.565],[10.4,0.453,1.547],[11.1,0.47,1.53],[11.8,0.487,1.513],[12.6,0.504,1.496],[13.5,0.519,1.481],[14.4,0.535,1.465],[15.3,0.55,1.45],[16.3,0.564,1.436],[17.4,0.578,1.422],[18.6,0.591,1.409],[19.9,0.604,1.396],[21.2,0.617,1.383],[22.6,0.629,1.371],[24.1,0.641,1.359],[25.7,0.653,1.347],[27.5,0.664,1.336],[29.3,0.674,1.326],[31.3,0.685,1.315],[33.4,0.695,1.305],[35.6,0.705,1.295],[38.0,0.714,1.286],[40.6,0.723,1.277],[43.3,0.732,1.268],[46.2,0.741,1.259],[49.3,0.749,1.251],[52.6,0.757,1.243],[56.1,0.765,1.235],[59.9,0.772,1.228],[63.9,0.78,1.22],[68.2,0.787,1.213],[72.8,0.793,1.207],[77.6,0.8,1.2],[82.9,0.806,1.194],[88.4,0.813,1.187],[94.3,0.819,1.181],[100.7,0.824,1.176],[107.4,0.83,1.17],[114.6,0.835,1.165],[122.3,0.841,1.159],[130.5,0.846,1.154],[139.3,0.851,1.149]],"lim998":[[3.0,-0.599,2.599],[3.2,-0.548,2.548],[3.4,-0.498,2.498],[3.7,-0.45,2.45],[3.9,-0.404,2.404],[4.2,-0.359,2.359],[4.5,-0.316,2.316],[4.8,-0.274,2.274],[5.1,-0.233,2.233],[5.4,-0.194,2.194],[5.8,-0.156,2.156],[6.2,-0.119,2.119],[6.6,-0.083,2.083],[7.0,-0.048,2.048],[7.5,-0.015,2.015],[8.0,0.018,1.982],[8.5,0.049,1.951],[9.1,0.079,1.921],[9.7,0.109,1.891],[10.4,0.137,1.863],[11.1,0.165,1.835],[11.8,0.191,1.809],[12.6,0.217,1.783],[13.5,0.242,1.758],[14.4,0.266,1.734],[15.3,0.29,1.71],[16.3,0.313,1.687],[17.4,0.335,1.665],[18.6,0.356,1.644],[19.9,0.376,1.624],[21.2,0.396,1.604],[22.6,0.416,1.584],[24.1,0.434,1.566],[25.7,0.452,1.548],[27.5,0.47,1.53],[29.3,0.487,1.513],[31.3,0.503,1.497],[33.4,0.519,1.481],[35.6,0.534,1.466],[38.0,0.549,1.451],[40.6,0.564,1.436],[43.3,0.578,1.422],[46.2,0.591,1.409],[49.3,0.604,1.396],[52.6,0.617,1.383],[56.1,0.629,1.371],[59.9,0.641,1.359],[63.9,0.652,1.348],[68.2,0.663,1.337],[72.8,0.674,1.326],[77.6,0.685,1.315],[82.9,0.695,1.305],[88.4,0.704,1.296],[94.3,0.714,1.286],[100.7,0.723,1.277],[107.4,0.732,1.268],[114.6,0.74,1.26],[122.3,0.749,1.251],[130.5,0.757,1.243],[139.3,0.765,1.235]]},"IAM":{"estrato":"grupo_IAM","rotulo":"Só IAM, >= 50 altas","hospitais":69,"n_altas":7252,"n_readm":812,"taxa":0.11196911196911197,"taxa_p10":0.060766283524904215,"taxa_p50":0.10714285714285714,"taxa_p90":0.19491901728844405,"oe_enc_p10":0.8011200127690317,"oe_enc_p90":1.3477562865620867,"icc":0.0328685532933054,"icc_lo":0.015564875978880503,"icc_hi":0.05970158917797022,"mor":1.3756871190155455,"mor_lo":1.2430274497221923,"mor_hi":1.5464361441992747,"phi":1.458056398958169,"tau":0.33437730062943927,"sinais":{"sem":[10,3],"mult":[7,1],"re":[6,1],"re998":[1,0],"fdr":[1,0]},"pts":[[5.2,2.69,"acima","acima"],[7.5,1.47,"dentro","dentro"],[8.2,1.7,"dentro","dentro"],[8.4,1.3,"dentro","dentro"],[8.4,2.01,"acima","dentro"],[8.9,1.13,"dentro","dentro"],[8.9,1.57,"dentro","dentro"],[9.0,1.11,"dentro","dentro"],[9.1,1.75,"acima","dentro"],[9.9,1.31,"dentro","dentro"],[10.6,0.95,"dentro","dentro"],[10.6,1.23,"dentro","dentro"],[10.6,1.03,"dentro","dentro"],[11.0,1.37,"dentro","dentro"],[11.4,2.02,"acima","dentro"],[11.5,0.96,"dentro","dentro"],[11.5,0.96,"dentro","dentro"],[11.5,1.21,"dentro","dentro"],[11.9,1.09,"dentro","dentro"],[12.0,0.83,"dentro","dentro"],[12.2,1.72,"acima","dentro"],[12.7,0.79,"dentro","dentro"],[14.1,1.28,"dentro","dentro"],[14.5,0.9,"dentro","dentro"],[16.2,1.05,"dentro","dentro"],[16.5,1.27,"dentro","dentro"],[17.0,1.11,"dentro","dentro"],[17.2,0.99,"dentro","dentro"],[20.3,1.53,"dentro","dentro"],[20.9,0.57,"dentro","dentro"],[23.5,0.72,"dentro","dentro"],[24.2,1.41,"dentro","dentro"],[29.2,0.72,"dentro","dentro"],[31.4,0.61,"dentro","dentro"],[42.6,0.98,"dentro","dentro"],[43.6,0.73,"dentro","dentro"]],"lim95":[[2.4,-0.246,2.246],[2.5,-0.217,2.217],[2.7,-0.188,2.188],[2.8,-0.161,2.161],[2.9,-0.134,2.134],[3.1,-0.109,2.109],[3.3,-0.083,2.083],[3.4,-0.059,2.059],[3.6,-0.035,2.035],[3.8,-0.012,2.012],[4.0,0.01,1.99],[4.2,0.032,1.968],[4.5,0.053,1.947],[4.7,0.074,1.926],[4.9,0.094,1.906],[5.2,0.113,1.887],[5.5,0.132,1.868],[5.8,0.15,1.85],[6.1,0.168,1.832],[6.4,0.185,1.815],[6.7,0.202,1.798],[7.1,0.218,1.782],[7.5,0.233,1.767],[7.8,0.248,1.752],[8.3,0.263,1.737],[8.7,0.277,1.723],[9.2,0.291,1.709],[9.6,0.304,1.696],[10.2,0.317,1.683],[10.7,0.33,1.67],[11.3,0.342,1.658],[11.9,0.353,1.647],[12.5,0.365,1.635],[13.1,0.376,1.624],[13.8,0.386,1.614],[14.6,0.396,1.604],[15.3,0.406,1.594],[16.1,0.416,1.584],[17.0,0.425,1.575],[17.9,0.434,1.566],[18.8,0.442,1.558],[19.8,0.45,1.55],[20.9,0.458,1.542],[22.0,0.466,1.534],[23.2,0.473,1.527],[24.4,0.48,1.52],[25.7,0.487,1.513],[27.0,0.494,1.506],[28.5,0.5,1.5],[30.0,0.506,1.494],[31.5,0.512,1.488],[33.2,0.517,1.483],[35.0,0.523,1.477],[36.8,0.528,1.472],[38.8,0.533,1.467],[40.8,0.538,1.462],[43.0,0.542,1.458],[45.2,0.547,1.453],[47.6,0.551,1.449],[50.1,0.555,1.445]],"lim998":[[2.4,-0.964,2.964],[2.5,-0.918,2.918],[2.7,-0.874,2.874],[2.8,-0.831,2.831],[2.9,-0.789,2.789],[3.1,-0.748,2.748],[3.3,-0.708,2.708],[3.4,-0.67,2.67],[3.6,-0.632,2.632],[3.8,-0.596,2.596],[4.0,-0.56,2.56],[4.2,-0.526,2.526],[4.5,-0.493,2.493],[4.7,-0.46,2.46],[4.9,-0.429,2.429],[5.2,-0.398,2.398],[5.5,-0.369,2.369],[5.8,-0.34,2.34],[6.1,-0.312,2.312],[6.4,-0.285,2.285],[6.7,-0.259,2.259],[7.1,-0.233,2.233],[7.5,-0.209,2.209],[7.8,-0.185,2.185],[8.3,-0.162,2.162],[8.7,-0.139,2.139],[9.2,-0.118,2.118],[9.6,-0.097,2.097],[10.2,-0.076,2.076],[10.7,-0.057,2.057],[11.3,-0.038,2.038],[11.9,-0.019,2.019],[12.5,-0.002,2.002],[13.1,0.016,1.984],[13.8,0.032,1.968],[14.6,0.048,1.952],[15.3,0.064,1.936],[16.1,0.079,1.921],[17.0,0.093,1.907],[17.9,0.107,1.893],[18.8,0.12,1.88],[19.8,0.133,1.867],[20.9,0.146,1.854],[22.0,0.158,1.842],[23.2,0.169,1.831],[24.4,0.181,1.819],[25.7,0.191,1.809],[27.0,0.202,1.798],[28.5,0.211,1.789],[30.0,0.221,1.779],[31.5,0.23,1.77],[33.2,0.239,1.761],[35.0,0.247,1.753],[36.8,0.256,1.744],[38.8,0.263,1.737],[40.8,0.271,1.729],[43.0,0.278,1.722],[45.2,0.285,1.715],[47.6,0.292,1.708],[50.1,0.298,1.702]]},"AVC":{"estrato":"grupo_AVC","rotulo":"Só AVC, >= 50 altas","hospitais":44,"n_altas":3656,"n_readm":378,"taxa":0.10339168490153172,"taxa_p10":0.048850574712643674,"taxa_p50":0.1124860956618465,"taxa_p90":0.14704545454545456,"oe_enc_p10":0.8258676973379419,"oe_enc_p90":1.1787678898350908,"icc":0.02506536513446494,"icc_lo":0.004522570575170797,"icc_hi":0.06166505624754987,"mor":1.319713033116427,"mor_lo":1.1236873752645842,"mor_hi":1.55819353356406,"phi":1.023604947716782,"tau":0.2908295380854027,"sinais":{"sem":[2,3],"mult":[2,3],"re":[2,3],"re998":[0,0],"fdr":[0,0]},"pts":[[5.2,1.91,"acima","dentro"],[6.1,2.15,"acima","dentro"],[6.4,1.56,"dentro","dentro"],[8.3,1.45,"dentro","dentro"],[10.2,0.98,"dentro","dentro"],[10.6,1.23,"dentro","dentro"],[11.0,1.0,"dentro","dentro"],[11.3,1.06,"dentro","dentro"],[11.4,1.23,"dentro","dentro"],[12.0,1.33,"dentro","dentro"],[14.0,1.29,"dentro","dentro"],[14.5,0.9,"dentro","dentro"],[16.0,1.44,"dentro","dentro"],[18.0,0.78,"dentro","dentro"],[18.0,0.67,"dentro","dentro"]],"lim95":[[2.8,-0.104,2.104],[2.9,-0.085,2.085],[3.0,-0.067,2.067],[3.2,-0.049,2.049],[3.3,-0.032,2.032],[3.4,-0.014,2.014],[3.5,0.003,1.997],[3.6,0.019,1.981],[3.7,0.036,1.964],[3.9,0.052,1.948],[4.0,0.068,1.932],[4.1,0.083,1.917],[4.3,0.098,1.902],[4.4,0.113,1.887],[4.6,0.128,1.872],[4.7,0.143,1.857],[4.9,0.157,1.843],[5.1,0.171,1.829],[5.3,0.185,1.815],[5.4,0.198,1.802],[5.6,0.212,1.788],[5.8,0.225,1.775],[6.0,0.238,1.762],[6.2,0.25,1.75],[6.4,0.263,1.737],[6.7,0.275,1.725],[6.9,0.287,1.713],[7.1,0.299,1.701],[7.4,0.311,1.689],[7.6,0.322,1.678],[7.9,0.333,1.667],[8.2,0.344,1.656],[8.5,0.355,1.645],[8.8,0.366,1.634],[9.1,0.376,1.624],[9.4,0.386,1.614],[9.7,0.396,1.604],[10.0,0.406,1.594],[10.4,0.416,1.584],[10.7,0.426,1.574],[11.1,0.435,1.565],[11.5,0.444,1.556],[11.9,0.454,1.546],[12.3,0.462,1.538],[12.7,0.471,1.529],[13.2,0.48,1.52],[13.6,0.488,1.512],[14.1,0.497,1.503],[14.6,0.505,1.495],[15.1,0.513,1.487],[15.6,0.521,1.479],[16.2,0.529,1.471],[16.7,0.536,1.464],[17.3,0.544,1.456],[17.9,0.551,1.449],[18.5,0.558,1.442],[19.2,0.565,1.435],[19.8,0.572,1.428],[20.5,0.579,1.421],[21.2,0.586,1.414]],"lim998":[[2.8,-0.74,2.74],[2.9,-0.711,2.711],[3.0,-0.682,2.682],[3.2,-0.654,2.654],[3.3,-0.627,2.627],[3.4,-0.599,2.599],[3.5,-0.573,2.573],[3.6,-0.546,2.546],[3.7,-0.521,2.521],[3.9,-0.495,2.495],[4.0,-0.47,2.47],[4.1,-0.446,2.446],[4.3,-0.421,2.421],[4.4,-0.398,2.398],[4.6,-0.374,2.374],[4.7,-0.352,2.352],[4.9,-0.329,2.329],[5.1,-0.307,2.307],[5.3,-0.285,2.285],[5.4,-0.264,2.264],[5.6,-0.243,2.243],[5.8,-0.222,2.222],[6.0,-0.202,2.202],[6.2,-0.182,2.182],[6.4,-0.162,2.162],[6.7,-0.143,2.143],[6.9,-0.124,2.124],[7.1,-0.105,2.105],[7.4,-0.087,2.087],[7.6,-0.069,2.069],[7.9,-0.051,2.051],[8.2,-0.034,2.034],[8.5,-0.017,2.017],[8.8,-0.0,2.0],[9.1,0.016,1.984],[9.4,0.033,1.967],[9.7,0.048,1.952],[10.0,0.064,1.936],[10.4,0.079,1.921],[10.7,0.095,1.905],[11.1,0.109,1.891],[11.5,0.124,1.876],[11.9,0.138,1.862],[12.3,0.152,1.848],[12.7,0.166,1.834],[13.2,0.18,1.82],[13.6,0.193,1.807],[14.1,0.206,1.794],[14.6,0.219,1.781],[15.1,0.232,1.768],[15.6,0.244,1.756],[16.2,0.257,1.743],[16.7,0.269,1.731],[17.3,0.281,1.719],[17.9,0.292,1.708],[18.5,0.304,1.696],[19.2,0.315,1.685],[19.8,0.326,1.674],[20.5,0.337,1.663],[21.2,0.347,1.653]]}},"hosp_sens":[{"analise":"principal","rotulo":"Principal: readmissão 30 d qualquer causa, >= 200 altas","hospitais":134,"n_altas":64404,"icc":0.02842271252103693,"lo":0.021119829860283327,"hi":0.03846918365579159,"mor":1.3443620205245232,"acima":6,"abaixo":4},{"analise":"desf_cv","rotulo":"Desfecho: readmissão 30 d cardiovascular","hospitais":134,"n_altas":64404,"icc":0.04478204363213279,"lo":0.034128644008926394,"hi":0.05935612524010975,"mor":1.4544252661023955,"acima":10,"abaixo":7},{"analise":"sem_regiao","rotulo":"Sem a região de residência no ajuste","hospitais":134,"n_altas":64404,"icc":0.030361474710864794,"lo":0.022648721643026948,"hi":0.04104438767330179,"mor":1.3581877747809123,"acima":7,"abaixo":6},{"analise":"min100","rotulo":"Hospitais com >= 100 altas","hospitais":249,"n_altas":80485,"icc":0.03190822243513368,"lo":0.025039316558635318,"hi":0.0407223403697045,"mor":1.3690312868648822,"acima":17,"abaixo":10},{"analise":"min500","rotulo":"Hospitais com >= 500 altas","hospitais":42,"n_altas":34741,"icc":0.014292384477788116,"lo":0.008239277130901003,"hi":0.024943247845212794,"mor":1.2316231249347245,"acima":3,"abaixo":1},{"analise":"altas_2023_2024","rotulo":"Só altas de 2023-2024 (anos completos), >= 100 altas","hospitais":145,"n_altas":35823,"icc":0.030023171307862084,"lo":0.021092298682508902,"hi":0.04214331471355557,"mor":1.3557946914997272,"acima":10,"abaixo":7},{"analise":"uma_por_paciente","rotulo":"Uma alta aleatória por paciente, >= 100 altas","hospitais":184,"n_altas":49477,"icc":0.02229642823488917,"lo":0.01489626475473892,"hi":0.03214877516785891,"mor":1.2985814371594009,"acima":10,"abaixo":4},{"analise":"grupo_IC","rotulo":"Só IC, >= 50 altas","hospitais":110,"n_altas":12902,"icc":0.009084288627628476,"lo":0.0027533185051794606,"hi":0.01902507429103856,"mor":1.1801668437288018,"acima":5,"abaixo":5},{"analise":"grupo_IAM","rotulo":"Só IAM, >= 50 altas","hospitais":69,"n_altas":7252,"icc":0.0328685532933054,"lo":0.015564875978880503,"hi":0.05970158917797022,"mor":1.3756871190155455,"acima":6,"abaixo":1},{"analise":"grupo_AVC","rotulo":"Só AVC, >= 50 altas","hospitais":44,"n_altas":3656,"icc":0.02506536513446494,"lo":0.004522570575170797,"hi":0.06166505624754987,"mor":1.319713033116427,"acima":2,"abaixo":3},{"analise":"grupo_outras_cap_I","rotulo":"Só outras do cap. I, >= 50 altas","hospitais":234,"n_altas":47001,"icc":0.04588494010307649,"lo":0.03499062633036073,"hi":0.059875522373699135,"mor":1.4614291606826797,"acima":12,"abaixo":8}],"hosp_cenario":[{"analise":"principal","regra":"A1: acima do funil 95% (efeito aleatório) chega ao esperado","k":"A1","hosp":6,"ev":35.651669594811686,"lo":28.17772881147021,"hi":43.18526857869351,"pct":0.016342442439726282,"valor":166952.88045228797},{"analise":"principal","regra":"A2: acima do funil 99,8% (efeito aleatório) chega ao esperado","k":"A2","hosp":2,"ev":19.317222384886765,"lo":14.448752693767702,"hi":24.137878460127293,"pct":0.008854861455530424,"valor":90460.44564385837},{"analise":"principal","regra":"A3: acima do funil 95% (multiplicativo) chega ao esperado","k":"A3","hosp":8,"ev":54.477079648129894,"lo":44.29517510427483,"hi":65.26243694792778,"pct":0.02497186102508671,"valor":255110.22258569318},{"analise":"principal","regra":"B: P(acima do esperado) >= 0,95 chega ao esperado","k":"B","hosp":24,"ev":125.18553651046138,"lo":106.79744247145118,"hi":144.43185954300665,"pct":0.05738405656620901,"valor":586230.214430915},{"analise":"principal","regra":"C: todos com excesso verdadeiro > 0 chegam ao esperado (teto)","k":"C","hosp":134,"ev":188.45410543574673,"lo":163.92317956992423,"hi":215.32761931392363,"pct":0.08638586651386435,"valor":882510.0224797279},{"analise":"uma_por_paciente","regra":"A1: acima do funil 95% (efeito aleatório) chega ao esperado","k":"A1","hosp":10,"ev":20.11530159285514,"lo":14.240433585625421,"hi":26.29759047389366,"pct":0.01752424406945688,"valor":94197.76353426065},{"analise":"uma_por_paciente","regra":"A2: acima do funil 99,8% (efeito aleatório) chega ao esperado","k":"A2","hosp":3,"ev":6.125516496152695,"lo":3.8925562930047684,"hi":8.633160514856378,"pct":0.0053364870337411505,"valor":28685.125687340213},{"analise":"uma_por_paciente","regra":"A3: acima do funil 95% (multiplicativo) chega ao esperado","k":"A3","hosp":11,"ev":22.81924273695959,"lo":16.33296815805321,"hi":29.3832686847299,"pct":0.0198798898120772,"valor":106860.02501352078},{"analise":"uma_por_paciente","regra":"B: P(acima do esperado) >= 0,95 chega ao esperado","k":"B","hosp":14,"ev":32.743663706278745,"lo":24.226731690297072,"hi":42.04660534238314,"pct":0.028525943390322307,"valor":153335.0060306804},{"analise":"uma_por_paciente","regra":"C: todos com excesso verdadeiro > 0 chegam ao esperado (teto)","k":"C","hosp":184,"ev":98.97465381992549,"lo":82.45625958448304,"hi":116.42795692631083,"pct":0.08622570147526139,"valor":463487.50941552885}],"cauda":[{"seg":"sem UTI","pct_readm":72.1473623853211,"pct_valor":29.168421911909377,"valor_medio":1893.2436906417856},{"seg":"com diária de UTI","pct_readm":27.852637614678898,"pct_valor":70.8315780880917,"valor_medio":11908.981824498183}],"leito":{"comum_readm":0.721473623853211,"comum_valor":0.291684219119083,"uti_readm":0.278526376146789,"uti_valor":0.7083157808809171,"comum_valor_medio":1893.2436906417856,"uti_valor_medio":11908.981824498183},"conc":[{"medida":"pacientes para 50% do valor","n":970,"pct":1.3494713411240957,"lo":1.2938230383973288,"hi":1.4079020589872009},{"medida":"pacientes para 80% do valor","n":3023,"pct":4.205620478575404,"lo":4.0880286588759045,"hi":4.314865052865888},{"medida":"pacientes para 50% das readmissões (contagem)","n":4159,"pct":5.786032276015582,"lo":null,"hi":null},{"medida":"valor nos 1% de pacientes com maior valor","n":null,"pct":42.32649936744316,"lo":41.206432961128726,"hi":43.48682036377482},{"medida":"valor nos 5% de pacientes com maior valor","n":null,"pct":84.3833944523797,"lo":83.81680721622368,"hi":85.04081156268124},{"medida":"valor nos 10% de pacientes com maior valor","n":null,"pct":96.63734084175424,"lo":96.42039794441303,"hi":96.85906472477711}],"alto_custo":[{"ano":2022,"top5":33.59787734147469,"top1":12.552006840075016,"persist":2.7416228191636667,"volta":28.385488784270287},{"ano":2023,"top5":33.21059493620149,"top1":11.847335325115962,"persist":1.958955223880597,"volta":25.816231343283583},{"ano":2024,"top5":33.9747949956931,"top1":11.617640433837623,"persist":2.1711635750421587,"volta":23.355817875210793}],"icsap":{"pct":28.37235289606591,"valor":118067329.55000034,"n":25898},"saz":{"Internações CV (60+)":[{"mes":1,"razao":0.9271319514197491,"leitos":991.7741935483871},{"mes":2,"razao":0.9658019293406064,"leitos":1033.140350877193},{"mes":3,"razao":0.9662738370253057,"leitos":1033.6451612903227},{"mes":4,"razao":0.9451202311797449,"leitos":1011.0166666666667},{"mes":5,"razao":0.9834926480274417,"leitos":1052.0645161290322},{"mes":6,"razao":1.038290785282956,"leitos":1110.6833333333334},{"mes":7,"razao":1.056046867416478,"leitos":1129.6774193548388},{"mes":8,"razao":1.0838050382176447,"leitos":1159.3709677419354},{"mes":9,"razao":1.0649020405351772,"leitos":1139.15},{"mes":10,"razao":1.0412103437508895,"leitos":1113.8064516129032},{"mes":11,"razao":1.0037023855991551,"leitos":1073.6833333333334},{"mes":12,"razao":0.9242219422048522,"leitos":988.6612903225806}]},"sim":[{"causa":"Circulatório","faixa":"60+","total":964295,"fora":387137,"upa":null},{"causa":"Diabetes","faixa":"60+","total":180272,"fora":75879,"upa":null},{"causa":"AVC","faixa":"60+","total":171929,"fora":37133,"upa":null},{"causa":"IAM","faixa":"60+","total":219046,"fora":111357,"upa":null},{"causa":"Insuficiência cardíaca","faixa":"60+","total":84040,"fora":23570,"upa":null},{"causa":"Circulatório","faixa":"Todas as idades","total":1186936,"fora":477966,"upa":97883},{"causa":"Diabetes","faixa":"Todas as idades","total":218210,"fora":90154,"upa":19630},{"causa":"AVC","faixa":"Todas as idades","total":214268,"fora":42724,"upa":10861},{"causa":"IAM","faixa":"Todas as idades","total":286748,"fora":149645,"upa":31968},{"causa":"Insuficiência cardíaca","faixa":"Todas as idades","total":96040,"fora":26758,"upa":8538}],"cob_ano":[{"cond":"IAM","ano":2022,"cob":0.08308007762440042,"corr":0.08318975989478744},{"cond":"IAM","ano":2023,"cob":0.08391941690013136,"corr":0.08695533009071867},{"cond":"IAM","ano":2024,"cob":0.08263371119377,"corr":0.09412539587296204},{"cond":"IAM","ano":2025,"cob":0.05977297979039668,"corr":0.08233364154224095},{"cond":"IC","ano":2022,"cob":0.06004077118042983,"corr":0.0600728708542235},{"cond":"IC","ano":2023,"cob":0.07063773896969402,"corr":0.07174722636171642},{"cond":"IC","ano":2024,"cob":0.07506829905036418,"corr":0.08004131719341014},{"cond":"IC","ano":2025,"cob":0.06902066411346323,"corr":0.08048072558050563}],"cob_reg":[{"reg":"Norte","nexus":484,"sih":13665,"pct":3.5},{"reg":"Nordeste","nexus":1813,"sih":46900,"pct":3.9},{"reg":"Sudeste","nexus":8368,"sih":88112,"pct":9.5},{"reg":"Sul","nexus":3912,"sih":43237,"pct":9.0},{"reg":"Centro-Oeste","nexus":875,"sih":14165,"pct":6.2},{"reg":"Brasil","nexus":15452,"sih":206079,"pct":7.5}],"trunc":{"IAM":[{"mes":"2024-01","n":1289,"est":592.0,"nova":697.0},{"mes":"2024-02","n":1180,"est":565.0,"nova":615.0},{"mes":"2024-03","n":1207,"est":568.0,"nova":639.0},{"mes":"2024-04","n":1275,"est":633.0,"nova":642.0},{"mes":"2024-05","n":1269,"est":654.0,"nova":615.0},{"mes":"2024-06","n":1224,"est":580.0,"nova":644.0},{"mes":"2024-07","n":1466,"est":726.0,"nova":740.0},{"mes":"2024-08","n":1222,"est":595.0,"nova":627.0},{"mes":"2024-09","n":1212,"est":563.0,"nova":649.0},{"mes":"2024-10","n":1300,"est":662.0,"nova":638.0},{"mes":"2024-11","n":1117,"est":595.0,"nova":522.0},{"mes":"2024-12","n":1190,"est":618.0,"nova":572.0},{"mes":"2025-01","n":1245,"est":712.0,"nova":533.0},{"mes":"2025-02","n":1122,"est":655.0,"nova":467.0},{"mes":"2025-03","n":1214,"est":680.0,"nova":534.0},{"mes":"2025-04","n":1261,"est":738.0,"nova":523.0},{"mes":"2025-05","n":1142,"est":735.0,"nova":407.0},{"mes":"2025-06","n":1046,"est":661.0,"nova":385.0},{"mes":"2025-07","n":1124,"est":784.0,"nova":340.0},{"mes":"2025-08","n":938,"est":718.0,"nova":220.0},{"mes":"2025-09","n":767,"est":674.0,"nova":93.0},{"mes":"2025-10","n":738,"est":717.0,"nova":21.0},{"mes":"2025-11","n":692,"est":682.0,"nova":10.0},{"mes":"2025-12","n":654,"est":654.0,"nova":0.0}],"IC":[{"mes":"2024-01","n":1231,"est":931.0,"nova":300.0},{"mes":"2024-02","n":1147,"est":893.0,"nova":254.0},{"mes":"2024-03","n":1105,"est":860.0,"nova":245.0},{"mes":"2024-04","n":1173,"est":917.0,"nova":256.0},{"mes":"2024-05","n":1237,"est":958.0,"nova":279.0},{"mes":"2024-06","n":1378,"est":1069.0,"nova":309.0},{"mes":"2024-07","n":1452,"est":1108.0,"nova":344.0},{"mes":"2024-08","n":1444,"est":1119.0,"nova":325.0},{"mes":"2024-09","n":1321,"est":1018.0,"nova":303.0},{"mes":"2024-10","n":1473,"est":1135.0,"nova":338.0},{"mes":"2024-11","n":1267,"est":971.0,"nova":296.0},{"mes":"2024-12","n":1242,"est":986.0,"nova":256.0},{"mes":"2025-01","n":1379,"est":1113.0,"nova":266.0},{"mes":"2025-02","n":1209,"est":995.0,"nova":214.0},{"mes":"2025-03","n":1264,"est":1055.0,"nova":209.0},{"mes":"2025-04","n":1249,"est":1069.0,"nova":180.0},{"mes":"2025-05","n":1355,"est":1189.0,"nova":166.0},{"mes":"2025-06","n":1324,"est":1176.0,"nova":148.0},{"mes":"2025-07","n":1426,"est":1265.0,"nova":161.0},{"mes":"2025-08","n":1304,"est":1193.0,"nova":111.0},{"mes":"2025-09","n":1204,"est":1145.0,"nova":59.0},{"mes":"2025-10","n":1105,"est":1087.0,"nova":18.0},{"mes":"2025-11","n":979,"est":968.0,"nova":11.0},{"mes":"2025-12","n":962,"est":962.0,"nova":0.0}]},"md":{"coorte_pacientes":519015,"coorte_registros_mi":49.9,"coorte_internacoes":593690,"pre_entrada_iam":0.517,"pre_entrada_ic":0.234,"saz_rd_contagem":0.162,"taxa_sem_episodio":0.286,"rr_pos_alta":"1,05 (IC95% 0,90 a 1,22)","sem_cid":0.36},"_n_celulas_checadas":357};
+const MES3=["","jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const MES1=["","J","F","M","A","M","J","J","A","S","O","N","D"];
+const MESN=["","janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const GR=[["Total CV","Total cardiovascular (CV)"],["IC","Insuficiência cardíaca (IC)"],["IAM","Infarto agudo do miocárdio (IAM)"],["AVC","Acidente vascular cerebral (AVC)"]];
+const NOME={"Total CV":"Total CV",IC:"Insuficiência cardíaca",IAM:"Infarto (IAM)",AVC:"AVC","Outras cap. I":"Outras (CID-10, grupo I)"};
+const NA={IC:"Na insuficiência cardíaca",IAM:"No infarto (IAM)",AVC:"No AVC"};
+const C={base:"#7b8fab",baseL:"#c9d1de",hi:"#f47230",hiD:"#a8420a",ink:"#1f1f1f",mut:"#555a63",grid:"#e4e2dc",ui:"#1b64be",tot:"#4a4f58"};
+const S={tab:"problema",g:"Total CV",upa:true,q:1,perfil:"p1",esc:"nexus",altas:1000,regra:"A1",analise:"principal",fila:20,ef:10};
+/* siglas: o texto visível define cada uma na primeira aparição ("nome por extenso (SIGLA)"); depois entra <abbr title> (HTML) ou <title> (SVG) */
+const GLOS={"60+":"60 anos ou mais",RWE:"evidências do mundo real (real-world evidence)",SUS:"Sistema Único de Saúde",CV:"cardiovascular",IC:"insuficiência cardíaca",IAM:"infarto agudo do miocárdio",AVC:"acidente vascular cerebral","IC95%":"intervalo de confiança de 95%",SIH:"Sistema de Informações Hospitalares",SIA:"Sistema de Informações Ambulatoriais",SIM:"Sistema de Informações sobre Mortalidade",DATASUS:"Departamento de Informática do SUS",UPA:"unidade de pronto atendimento",UTI:"unidade de terapia intensiva",AUC:"área sob a curva ROC (característica de operação do receptor)",ICC:"coeficiente de correlação intraclasse","O/E":"observado/esperado",RR:"risco relativo",UF:"unidade da federação",CEP:"Código de Endereçamento Postal",CNES:"Cadastro Nacional de Estabelecimentos de Saúde","CID-10":"Classificação Internacional de Doenças, 10ª revisão"};
+const SIGRE=()=>/(?<![\wÀ-ÿ%])(IC95%|CID-10|DATASUS|60\+|O\/E|RWE|SUS|SIH|SIA|SIM|CNES|CEP|UPA|UTI|AUC|ICC|IAM|AVC|RR|UF|CV|IC)(?![\wÀ-ÿ])/g;
+const glossOf=s=>{const o=[];String(s).replace(SIGRE(),m=>{if(!o.includes(m))o.push(m);return m;});return o.map(m=>`${m}: ${GLOS[m]}`).join("; ");};
+const expandSig=s=>String(s).replace(SIGRE(),m=>`${GLOS[m]} (${m})`);
+function abbrify(root){
+  if(!root)return;
+  const nodes=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while(w.nextNode()){const n=w.currentNode,pe=n.parentElement;if(pe&&!pe.closest("abbr,script,style,option,textarea,svg,#tip"))nodes.push(n);}
+  nodes.forEach(n=>{const t=n.nodeValue;if(!SIGRE().test(t))return;
+    const frag=document.createDocumentFragment();let last=0;
+    t.replace(SIGRE(),(m,p1,off)=>{frag.append(t.slice(last,off));const ab=document.createElement("abbr");ab.title=GLOS[m];ab.textContent=m;frag.append(ab);last=off+m.length;return m;});
+    frag.append(t.slice(last));n.replaceWith(frag);});
+}
+const SEAL='<span class="seal">recomendação a confirmar</span>';
+
+/* ---------- formatação pt-BR ---------- */
+const nf=(d)=>new Intl.NumberFormat("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fn=(x,d=0)=>x==null?"–":nf(d).format(x);
+const fp=(x,d=1)=>x==null?"–":nf(d).format(x*100)+"%";
+const fr=(x,d=1)=>x==null?"–":"R$ "+nf(d).format(x/1e6)+" milhões";
+const fk=(x)=>"R$ "+nf(0).format(x);
+const esc=(s)=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+/* ---------- gráficos em pixels reais: o SVG nasce com a largura do cartão (fonte sempre 14 a 15 px) ---------- */
+let CH={},CID=0;
+function ch(fn_,h){const id="c"+(CID++);CH[id]=fn_;return `<div class="chart" data-cid="${id}" style="min-height:${h||0}px"></div>`;}
+function drawCharts(root){$$("[data-cid]",root||document).forEach(el=>{const w=Math.floor(el.clientWidth);if(w<80)return;el.innerHTML=CH[el.dataset.cid](w);el.style.minHeight="0";});}
+function svg(W,H,inner,label){return `<svg class="ch" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(expandSig(label))}">${inner}</svg>`;}
+function tx(x,y,s,o={}){const gl=glossOf(s);return `<text x="${x}" y="${y}"${o.a?` text-anchor="${o.a}"`:""}${o.c?` class="${o.c}"`:""}${o.w?` font-weight="${o.w}"`:""}${o.f?` style="fill:${o.f}"`:""}${o.tr?` transform="${o.tr}"`:""}>${esc(s)}${gl?`<title>${esc(gl)}</title>`:""}</text>`;}
+function wrap(s,n){const w=String(s).split(" "),L=[];let c="";w.forEach(x=>{if((c+" "+x).trim().length>n&&c){L.push(c);c=x;}else c=(c+" "+x).trim();});if(c)L.push(c);return L;}
+function labelLines(lines,x,cy){return lines.map((t,i)=>tx(x,cy-(lines.length-1)*9+i*18+5,t,{a:"end"})).join("");}
+
+/* barras horizontais. items: {l,v,v2,lo,hi,fill,pat,txt,tip,tip2,ref,gap}. Barra sólida v e, empilhada, parte listrada v2. */
+function hbar(items,o={}){return W=>{
+  const L=Math.min(o.L||150,Math.round(W*(W<460?.36:.4))),R=o.R||56,cpl=Math.max(8,Math.floor((L-10)/7.4)),bh=o.bh||20;
+  const rows=[];let y=4;
+  items.forEach(it=>{const lines=it.l?wrap(it.l,cpl):[];const h=Math.max(bh+10,lines.length*18+6);if(it.gap)y+=8;rows.push({it,y,h,lines});y+=h;});
+  const H=y+4,max=o.max||Math.max(...items.map(i=>i.hi??(i.v+(i.v2||0))));
+  const x=v=>L+(W-L-R)*v/max;
+  let s=`<line x1="${L}" x2="${L}" y1="2" y2="${H-2}" stroke="${C.base}"/>`;
+  rows.forEach(({it,y,h,lines})=>{
+    const cy=y+h/2,top=cy-bh/2,fill=it.fill||C.base;
+    s+=labelLines(lines,L-8,cy);
+    s+=`<rect class="mk" tabindex="0" data-tip="${esc(it.tip||it.l)}" x="${L}" y="${top}" width="${Math.max(1,x(it.v)-L)}" height="${bh}" rx="3" fill="${fill}"/>`;
+    if(it.v2)s+=`<rect class="mk" tabindex="0" data-tip="${esc(it.tip2||it.tip||it.l)}" x="${x(it.v)}" y="${top}" width="${Math.max(1,x(it.v+it.v2)-x(it.v))}" height="${bh}" fill="url(#${it.pat||"hB"})" stroke="${fill}" stroke-width="1.5"/>`;
+    if(it.lo!=null)s+=`<line x1="${x(it.lo)}" x2="${x(it.hi)}" y1="${cy}" y2="${cy}" stroke="#000" stroke-width="1.5"/><line x1="${x(it.lo)}" x2="${x(it.lo)}" y1="${cy-5}" y2="${cy+5}" stroke="#000" stroke-width="1.5"/><line x1="${x(it.hi)}" x2="${x(it.hi)}" y1="${cy-5}" y2="${cy+5}" stroke="#000" stroke-width="1.5"/>`;
+    if(it.ref!=null)s+=`<line x1="${x(it.ref)}" x2="${x(it.ref)}" y1="${top-3}" y2="${top+bh+3}" stroke="${C.ink}" stroke-width="2.5"/>`;
+    if(it.txt)s+=tx(x(it.hi??(it.v+(it.v2||0)))+6,cy+5,it.txt,{w:600});
+  });
+  return svg(W,H,s,o.label||"Gráfico de barras");};}
+
+/* pontos com intervalo. items: {l,v,a,lo,hi,fill,txt,tip}; a = ponto de referência (oco) */
+function dots(items,o){return W=>{
+  const L=Math.min(o.L||150,Math.round(W*(W<460?.34:.38))),R=o.R||60,cpl=Math.max(8,Math.floor((L-10)/7.4)),top=o.refTxt?20:6;
+  const rows=[];let y=top;items.forEach(it=>{const lines=wrap(it.l,cpl),h=Math.max(27,lines.length*18+8);rows.push({it,y,h,lines});y+=h;});
+  const B=24,H=y+B,x=v=>L+(W-L-R)*(v-o.min)/(o.max-o.min);
+  let s="";
+  o.ticks.forEach(v=>{s+=`<line x1="${x(v)}" x2="${x(v)}" y1="${top-4}" y2="${y}" stroke="${C.grid}"/>`+tx(x(v),H-6,o.fmt(v),{a:"middle",c:"t mut"});});
+  if(o.ref!=null)s+=`<line x1="${x(o.ref)}" x2="${x(o.ref)}" y1="${top-4}" y2="${y}" stroke="${C.ink}" stroke-dasharray="5 4" stroke-width="1.5"/>`+tx(x(o.ref),12,o.refTxt,{a:"middle",c:"t"});
+  rows.forEach(({it,y,h,lines})=>{const cy=y+h/2,fill=it.fill||C.base;
+    s+=labelLines(lines,L-8,cy);
+    if(it.lo!=null)s+=`<line x1="${x(it.lo)}" x2="${x(it.hi)}" y1="${cy}" y2="${cy}" stroke="${fill}" stroke-width="3"/>`;
+    if(it.a!=null)s+=`<circle cx="${x(it.a)}" cy="${cy}" r="5" fill="#fff" stroke="${C.mut}" stroke-width="2"/>`;
+    s+=`<circle class="mk" tabindex="0" data-tip="${esc(it.tip||it.l)}" cx="${x(it.v)}" cy="${cy}" r="7" fill="${fill}" stroke="#fff" stroke-width="2"/>`;
+    s+=tx(x(it.hi??it.v)+9,cy+5,it.txt,{w:600});});
+  return svg(W,H,s,o.label||"Gráfico de pontos");};}
+
+/* 100 quadrados: k preenchidos em coral. text = {big, lines[]} ao lado */
+function waffle(k,o={}){return W=>{
+  const s=Math.max(10,Math.min(o.s||20,Math.floor(W*.5/10))),cs=s-3,gw=10*s;let g="";
+  for(let i=0;i<100;i++){const r=Math.floor(i/10),c=i%10;g+=`<rect x="${c*s}" y="${r*s}" width="${cs}" height="${cs}" rx="3" fill="${i<k?C.hi:C.baseL}"/>`;}
+  const tw=W-gw-16,cpl=Math.max(10,Math.floor(tw/7.4));let t="";
+  t+=tx(gw+16,56,String(k),{c:"big"});
+  wrap(o.cap||"",cpl).forEach((l,i)=>{t+=tx(gw+16,86+i*19,l);});
+  return svg(W,Math.max(gw,150),g+t,o.label||`${k} de cada 100`);};}
+/* dois pictogramas de 100 lado a lado */
+function waffle2(a,b,o={}){return W=>{
+  const s=Math.max(9,Math.min(15,Math.floor((W-24)/20))),cs=s-3,gw=10*s,gw2=0;let g="";
+  [[a,0],[b,W-gw]].forEach(([w,x0],j)=>{for(let i=0;i<100;i++){const r=Math.floor(i/10),c=i%10;g+=`<rect x="${x0+c*s}" y="${r*s}" width="${cs}" height="${cs}" rx="2" fill="${i<w.k?(j===0?C.hi:C.base):C.baseL}"/>`;}
+    const cpl=Math.max(12,Math.floor((gw+10)/7.4));[w.t1,...wrap(w.t2,cpl)].forEach((l,i)=>{g+=tx(j===0?0:W,gw+20+i*18,l,Object.assign(i===0?{w:700}:{},{a:j===0?"start":"end"}));});});
+  return svg(W,gw+20+3*18,g,o.label||"Pictogramas");};}
+
+/* funil de controle (hospital = um ponto anônimo: só esperado e O/E) */
+const FZ={g:null,x0:0,x1:1,y0:0,y1:1,xm:1,ym:1,W:500,H:260};
+let fnlDrag=null;
+function fnlReset(h){
+  const xm=Math.max(...h.pts.map(p=>p[0]),...h.lim95.map(l=>l[0]))*1.04;
+  const ym=Math.max(2.6,Math.ceil(Math.max(...h.pts.map(p=>p[1]))*5)/5+.2);
+  Object.assign(FZ,{g:S.g,x0:0,x1:xm,y0:0,y1:ym,xm,ym});
+}
+function fnlClamp(x0,x1,y0,y1){
+  const minW=FZ.xm/20,minH=FZ.ym/20;
+  const w=Math.min(FZ.xm,Math.max(minW,x1-x0)),hh=Math.min(FZ.ym,Math.max(minH,y1-y0));
+  const nx0=Math.max(0,Math.min(FZ.xm-w,x0)),ny0=Math.max(0,Math.min(FZ.ym-hh,y0));
+  FZ.x0=nx0;FZ.x1=nx0+w;FZ.y0=ny0;FZ.y1=ny0+hh;
+}
+function fnlZoomPct(){return Math.round(FZ.xm/(FZ.x1-FZ.x0)*100);}
+function fnlSyncBar(){
+  const pct=fnlZoomPct(),lvl=$("#fnl-lvl"),box=$("#fnl-box");
+  if(lvl)lvl.textContent=pct+"%";
+  const bIn=$("[data-fz=in]"),bOut=$("[data-fz=out]"),bRst=$("[data-fz=reset]");
+  if(bIn)bIn.disabled=pct>=2000;
+  if(bOut)bOut.disabled=pct<=100;
+  if(bRst)bRst.disabled=pct<=100;
+  if(box)box.classList.toggle("pan",pct>100);
+}
+function drawFunnel(){
+  const box=$("#fnl-box");
+  if(!box)return;
+  drawCharts(box);
+  fnlSyncBar();
+}
+function fnlZoom(k,fx,fy){
+  const w=FZ.x1-FZ.x0,hh=FZ.y1-FZ.y0;
+  const cx=fx==null?FZ.x0+w/2:fx,cy=fy==null?FZ.y0+hh/2:fy;
+  const rx=(cx-FZ.x0)/w,ry=(cy-FZ.y0)/hh;
+  const nw=Math.min(FZ.xm,Math.max(FZ.xm/20,w*k)),nh=Math.min(FZ.ym,Math.max(FZ.ym/20,hh*k));
+  fnlClamp(cx-rx*nw,cx+(1-rx)*nw,cy-ry*nh,cy+(1-ry)*nh);
+  drawFunnel();
+}
+function bindFunnel(){
+  const box=$("#fnl-box");
+  if(!box)return;
+  fnlDrag=null;
+  fnlSyncBar();
+  const toData=e=>{
+    const sv=$("svg.ch",box),r=sv.getBoundingClientRect();
+    const W=FZ.W,H=FZ.H,L=46,B=44,T=10,R=10,PW=W-L-R,PH=H-B-T;
+    const sx=(e.clientX-r.left)*(W/r.width),sy=(e.clientY-r.top)*(H/r.height);
+    return [
+      FZ.x0+(Math.min(Math.max(sx,L),W-R)-L)/PW*(FZ.x1-FZ.x0),
+      FZ.y0+(H-B-Math.min(Math.max(sy,T),H-B))/PH*(FZ.y1-FZ.y0)
+    ];
+  };
+  box.addEventListener("wheel",e=>{
+    if(!$("svg.ch",box))return;
+    if(e.deltaY>0&&fnlZoomPct()<=100)return;
+    e.preventDefault();
+    const [fx,fy]=toData(e);
+    const k=Math.exp(Math.max(-120,Math.min(120,e.deltaY))*0.0022);
+    fnlZoom(k,fx,fy);
+  },{passive:false});
+  box.addEventListener("dblclick",e=>{
+    if(!$("svg.ch",box))return;
+    if(fnlZoomPct()>100){fnlReset(D.hosp[S.g]);drawFunnel();}
+    else{const [fx,fy]=toData(e);fnlZoom(0.5,fx,fy);}
+  });
+  box.addEventListener("pointerdown",e=>{
+    if(e.button!==0||fnlZoomPct()<=100||!$("svg.ch",box))return;
+    fnlDrag={id:e.pointerId,cx:e.clientX,cy:e.clientY,x0:FZ.x0,x1:FZ.x1,y0:FZ.y0,y1:FZ.y1,moved:false};
+    box.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener("pointermove",e=>{
+    if(!fnlDrag||e.pointerId!==fnlDrag.id)return;
+    const sv=$("svg.ch",box);if(!sv)return;
+    const r=sv.getBoundingClientRect();
+    const dx=e.clientX-fnlDrag.cx,dy=e.clientY-fnlDrag.cy;
+    if(!fnlDrag.moved&&Math.hypot(dx,dy)<3)return;
+    fnlDrag.moved=true;
+    box.classList.add("drag");
+    tip.style.display="none";
+    const W=FZ.W,H=FZ.H,PW=W-56,PH=H-54;
+    const dxData=-(dx*(W/r.width))/PW*(fnlDrag.x1-fnlDrag.x0);
+    const dyData=(dy*(H/r.height))/PH*(fnlDrag.y1-fnlDrag.y0);
+    fnlClamp(fnlDrag.x0+dxData,fnlDrag.x1+dxData,fnlDrag.y0+dyData,fnlDrag.y1+dyData);
+    drawFunnel();
+  });
+  const endDrag=e=>{
+    if(!fnlDrag||e.pointerId!==fnlDrag.id)return;
+    if(box.hasPointerCapture(e.pointerId))box.releasePointerCapture(e.pointerId);
+    box.classList.remove("drag");
+    fnlDrag=null;
+  };
+  box.addEventListener("pointerup",endDrag);
+  box.addEventListener("pointercancel",endDrag);
+}
+function funnel(h){return W=>{
+  if(FZ.g!==S.g)fnlReset(h);
+  const H=Math.round(Math.max(240,Math.min(290,W*.55))),L=46,B=44,T=10,R=10,PW=W-L-R,PH=H-B-T,pts=h.pts;
+  FZ.W=W;FZ.H=H;
+  const x=v=>L+PW*(v-FZ.x0)/(FZ.x1-FZ.x0),y=v=>H-B-PH*(v-FZ.y0)/(FZ.y1-FZ.y0);
+  const yDec=(FZ.y1-FZ.y0)<0.8?2:1,xDec=(FZ.x1-FZ.x0)<10?1:0;
+  let s=`<defs><clipPath id="fnl-clip"><rect x="${L}" y="${T}" width="${PW}" height="${PH}"/></clipPath></defs>`;
+  for(let i=0;i<=5;i++){const v=FZ.y0+(FZ.y1-FZ.y0)*i/5;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${C.grid}"/>`+tx(L-6,y(v)+5,fn(v,yDec),{a:"end",c:"t mut"});}
+  for(let i=0;i<=4;i++){const v=FZ.x0+(FZ.x1-FZ.x0)*i/4;s+=`<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${H-B}" stroke="${C.grid}"/>`+tx(x(v),H-B+18,fn(v,xDec),{a:i===4?"end":"middle",c:"t mut"});}
+  let inn=`<line x1="${L}" x2="${W-R}" y1="${y(1)}" y2="${y(1)}" stroke="${C.ink}" stroke-width="1.5"/>`;
+  const pl=(arr,k)=>arr.map(l=>x(l[0])+","+y(l[k])).join(" ");
+  [1,2].forEach(k=>{inn+=`<polyline fill="none" stroke="#9aa0a8" stroke-width="1.5" stroke-dasharray="2 4" points="${pl(h.lim998,k)}"/><polyline fill="none" stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="7 4" points="${pl(h.lim95,k)}"/>`;});
+  pts.forEach(p=>{const [e,oe,s95,s998]=p,cx=x(e),cy=y(oe);
+    const st=s95==="acima"?"acima do funil de 95%"+(s998==="acima"?" e de 99,8%":""):s95==="abaixo"?"abaixo do funil de 95%"+(s998==="abaixo"?" e de 99,8%":""):"dentro do funil";
+    const tp=`Hospital anônimo: ${fn(e,1)} readmissões esperadas, razão observado/esperado ${fn(oe,2)}; ${st}`;
+    if(s95==="acima")inn+=`<path class="mk" tabindex="0" data-tip="${esc(tp)}" d="M${cx},${cy-9} L${cx+9},${cy+7} L${cx-9},${cy+7} Z" fill="${s998==="acima"?C.hi:"#fff"}" stroke="${C.hiD}" stroke-width="2.5"/>`;
+    else if(s95==="abaixo")inn+=`<path class="mk" tabindex="0" data-tip="${esc(tp)}" d="M${cx},${cy+9} L${cx+9},${cy-7} L${cx-9},${cy-7} Z" fill="${s998==="abaixo"?C.ui:"#fff"}" stroke="${C.ui}" stroke-width="2.5"/>`;
+    else inn+=`<circle class="mk" tabindex="0" data-tip="${esc(tp)}" cx="${cx}" cy="${cy}" r="4.5" fill="${C.base}" fill-opacity=".8" stroke="#fff" stroke-width="1"/>`;});
+  s+=`<g clip-path="url(#fnl-clip)">${inn}</g>`;
+  s+=tx((L+W)/2,H-6,W<420?"readmissões esperadas":"readmissões esperadas (tamanho do hospital)",{a:"middle",c:"t mut"});
+  s+=tx(13,(H-B)/2,"observado ÷ esperado",{a:"middle",c:"t mut",tr:`rotate(-90 13 ${(H-B)/2})`});
+  s+=tx(W-R-4,T+14,"cada ponto é um hospital anônimo",{a:"end",c:"t mut"});
+  return svg(W,H,s,"Funil de controle: razão observado/esperado por hospital anônimo contra o número esperado de readmissões");};}
+
+/* linha mensal da ocupação (razão contra a média anual, em %) */
+function sazLine(serie,pico,leitos){return W=>{
+  const H=215,L=44,B=28,T=14,R=10,n=serie.length,x=i=>L+(W-L-R)*i/(n-1);
+  const vals=serie.map(p=>(p.razao-1)*100),mn=-12,mx=12,y=v=>H-B-(H-B-T)*(v-mn)/(mx-mn);
+  let s="";
+  [-10,0,10].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v?C.grid:C.base}" ${v?"":'stroke-dasharray="4 4"'}/>`+tx(L-6,y(v)+5,v===0?"média":(v>0?"+":"−")+Math.abs(v)+"%",{a:"end",c:"t mut"});});
+  serie.forEach((p,i)=>{s+=tx(x(i),H-8,W<420?MES1[p.mes]:MES3[p.mes],{a:"middle",c:"t mut"});});
+  s+=`<polyline fill="none" stroke="${C.base}" stroke-width="2.5" points="${vals.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>`;
+  serie.forEach((p,i)=>{const pk=p.mes===pico.mes;s+=`<circle class="mk" tabindex="0" data-tip="${esc(`${MESN[p.mes]}: ${fn(vals[i],1)}% sobre a média anual (${fn(p.leitos,0)} leitos-equivalentes)`)}" cx="${x(i)}" cy="${y(vals[i])}" r="${pk?7:4.5}" fill="${pk?C.hi:C.base}" stroke="#fff" stroke-width="2"/>`;});
+  const ip=serie.findIndex(p=>p.mes===pico.mes),ax=x(ip)>W*.55?"end":"start",px=x(ip)+(ax==="end"?-10:10);
+  s+=tx(px,y(vals[ip])-12,`${MESN[pico.mes]}: +${fn(vals[ip],0)}%`,{a:ax,w:700,f:C.hiD});
+  s+=tx(px,y(vals[ip])+8,`cerca de ${leitos} leitos a mais`,{a:ax,c:"t"});
+  return svg(W,H,s,"Ocupação mensal por internações cardiovasculares de 60+ contra a média anual");};}
+
+/* ---------- blocos de página ---------- */
+const kpi=(k,v,s,cls="")=>`<div class="kpi ${cls}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+const card=(t,sub,body,cls="")=>`<section class="card ${cls}"><h3 class="ct">${t}</h3>${sub?`<p class="cs">${sub}</p>`:""}${body}</section>`;
+const ttl=(t)=>`<h2 class="ttl">${t}</h2>`;
+const legend=(items)=>`<div class="legend">${items.map(i=>`<span>${i[0]} <b>${i[1]}</b></span>`).join("")}</div>`;
+const fecho=(big,txt,big2,txt2,next,lbl)=>`<div class="fecho"><div class="fb"><div class="fn">${big}</div><div class="ft">${txt}</div></div>${big2?`<div class="fb"><div class="fn s2">${big2}</div><div class="ft">${txt2}</div></div>`:""}<button class="nx" data-tab="${next}">${lbl}</button></div>`;
+const dotc=(c)=>`<span style="color:${c}">●</span>`;
+const hi=(g,k)=>g===k?C.hi:C.base;
+const fraca=g=>{const m=D.pred[g].mod.hgb;return m.hi<=0.55?["sem discriminação útil","nula"]:m.auc<0.65?["discriminação fraca","fraca"]:["discriminação modesta","modesta"];};
+
+/* ======================= 1. O PROBLEMA ======================= */
+function pProblema(){
+  const g=S.g,r=D.readm[g],tot=D.readm["Total CV"],n100=Math.round(r.taxa*100);
+  const cobMax=Math.max(...D.cob_ano.filter(c=>c.ano>=2023&&c.ano<=2024&&(c.cond==="IC"||c.cond==="IAM")).map(c=>c.cob))*100;
+  const kp=[
+    kpi("Readmissão em 30 dias · "+NOME[g],fp(r.taxa),`intervalo de confiança de 95% (IC95%): ${fp(r.ic_inf)} a ${fp(r.ic_sup)}`,"hi"),
+    kpi("Readmissões / altas",`${fn(r.n_readm)} / ${fn(r.n_altas)}`,g==="Total CV"?"71.880 pacientes de 60+":"60+, qualquer causa"),
+    kpi("Por 1.000 altas",fn(r.por_mil.readm,0),"readmissões em 30 dias"),
+    `<div class="kpi"><div class="k">Nexus no Sistema de Informações Hospitalares (SIH) nacional</div><div class="v">7,1% a 8,4%</div><div class="meter" role="img" aria-label="Cobertura da Nexus: 7,1% a 8,4% das internações do SIH"><i style="width:${cobMax}%"></i></div><div class="s">das internações por IC e IAM, 2023–2024: a Nexus não é o SUS</div></div>`];
+  const ordem=["IC","IAM","AVC","Outras cap. I"].sort((a,b)=>D.readm[b].taxa-D.readm[a].taxa);
+  const bc=["Total CV",...ordem].map((k,i)=>({l:NOME[k],v:D.readm[k].taxa,lo:D.readm[k].ic_inf,hi:D.readm[k].ic_sup,fill:k===g?C.hi:(k==="Total CV"?C.tot:C.base),gap:i===1,txt:fp(D.readm[k].taxa),
+    tip:`${NOME[k]}: ${fp(D.readm[k].taxa)} (IC95% ${fp(D.readm[k].ic_inf)} a ${fp(D.readm[k].ic_sup)}); ${fn(D.readm[k].n_readm)} readmissões em ${fn(D.readm[k].n_altas)} altas`}));
+  const jan=[
+    {l:"30 dias",v:tot.taxa,fill:C.hi,txt:fp(tot.taxa),tip:`30 dias: ${fp(tot.taxa)} (${fn(tot.n_readm)} em ${fn(tot.n_altas)} altas)`},
+    {l:"90 dias",v:D.readm90.taxa,fill:C.base,txt:fp(D.readm90.taxa),tip:`90 dias: ${fp(D.readm90.taxa)} (${fn(D.readm90.n_readm)} em ${fn(D.readm90.n_altas)} altas)`}];
+  return `${ttl(g==="Total CV"?`Em cada 100 altas cardiovasculares de 60+, ${n100} voltam ao hospital em 30 dias`:`${NA[g]}, ${n100} de cada 100 altas voltam ao hospital em 30 dias`)}
+  <div class="kpis">${kp.join("")}</div>
+  <div class="grid r3">
+    ${card("Em 100 altas",`${NOME[g]} · readmissão por qualquer causa`,ch(waffle(n100,{cap:"de cada 100 altas voltam em até 30 dias",label:`${n100} de cada 100 altas de ${NOME[g]} voltam em 30 dias`}),190))}
+    ${card("Por condição",`readmissão em 30 dias; barra = IC95%. Outras: demais doenças do aparelho circulatório (códigos I da Classificação Internacional de Doenças (CID-10))`,ch(hbar(bc,{L:150,R:56,max:0.215,label:"Taxa de readmissão em 30 dias por condição"}),190))}
+    ${card("Muda com a janela?",`Total CV · janela de 30 dias: ${SEAL}`,ch(hbar(jan,{L:130,R:56,max:0.3,label:"Taxa de readmissão por janela de 30 e de 90 dias"}),190))}
+  </div>
+  ${fecho("18,4%",`na insuficiência cardíaca, a maior taxa: quase 1 em cada 5 altas volta em 30 dias (IC95% 17,9% a 18,9%), contra 10,3% no AVC.`,"","","custo","Quanto isso custa? →")}
+  <p class="src">Altas de 01/01/2022 a 01/12/2025, 60+, episódio com transferências encadeadas; proporção dentro da coorte, não é incidência. Total CV: 13,2%.</p>`;
+}
+
+/* ======================= 2. O CUSTO ======================= */
+function pCusto(){
+  const g=S.g,r=D.readm[g];
+  const kp=[
+    kpi("Valor das readmissões por ano",fr(r.valor_ano),"valor de tabela SUS, não é custo","hi"),
+    kpi("Readmissões por ano",fn(r.readm_ano,0),`${fp(r.taxa)} das altas · ${fk(r.valor_medio)} cada`),
+    kpi("Leitos ocupados em média",fn(r.leitos,0),`${fn(r.dias_medio,1)} dias por readmissão · só a coorte`),
+    kpi("Por 1.000 altas",fk(r.por_mil.valor),`${fn(r.por_mil.readm,0)} readmissões · ${fn(r.por_mil.dias,0)} dias-leito`)];
+  const ord=["Outras cap. I","IC","IAM","AVC"].sort((a,b)=>D.readm[b].valor_ano-D.readm[a].valor_ano);
+  const va=ord.map(k=>({l:NOME[k],v:D.readm[k].valor_ano/1e6,fill:hi(g,k),txt:fr(D.readm[k].valor_ano),tip:`${NOME[k]}: ${fr(D.readm[k].valor_ano,2)} por ano; ${fn(D.readm[k].leitos,1)} leitos; ${fn(D.readm[k].readm_ano,0)} readmissões por ano`}));
+  const lt=D.leito,par=[];
+  [[lt.comum_readm,lt.comum_valor,lt.comum_valor_medio,"Leito comum"],[lt.uti_readm,lt.uti_valor,lt.uti_valor_medio,"Leito UTI"]].forEach(([pr,pv,vm,n],i)=>{
+    par.push({l:n,v:pr,fill:C.base,gap:i>0,txt:fp(pr,0)+" das readmissões",tip:`${n}: ${fp(pr)} das readmissões; valor médio ${fk(vm)}`});
+    par.push({l:"",v:pv,fill:C.hi,txt:fp(pv,0)+" do valor",tip:`${n}: ${fp(pv)} do valor das readmissões`});});
+  const oc=D.saz["Internações CV (60+)"],pico=oc.reduce((a,b)=>b.razao>a.razao?b:a);
+  return `${ttl(`${g==="Total CV"?"As readmissões":NOME[g]} somam ${fr(r.valor_ano)} por ano e ocupam cerca de ${fn(r.leitos,0)} leitos`)}
+  <div class="kpis">${kp.join("")}</div>
+  <div class="grid r3">
+    ${card("Onde está o valor",`R$ milhões por ano · valor de tabela SUS`,ch(hbar(va,{L:130,R:112,label:"Valor das readmissões por ano e por condição"}),150))}
+    ${card("Poucas readmissões, muito valor",`Total CV · leito de unidade de terapia intensiva (UTI): algum dia na readmissão; leito comum: nenhum`,ch(hbar(par,{L:90,R:150,max:0.8,label:"Fatia das readmissões e do valor: leito comum e leito UTI"}),150))}
+    ${card("Leitos no inverno",`ocupação por internações CV (60+) contra a média anual · Total CV`,ch(sazLine(oc,pico,"90"),190))}
+  </div>
+  ${fecho("970","pacientes (1,35% dos que tiveram alta) somam metade do valor das readmissões.","2,0%","do top 5% de 2023 repete no top 5% de 2024: o custo passado não indica quem priorizar.","quem","Quem priorizar? →")}
+  <p class="src">Valor de tabela SUS nominal, anualizado; não inclui custo de programa. Só pacientes da Nexus: não extrapolar ao SUS (cobertura de 7,1% a 8,4% das internações de IC e IAM). Ocupação: média de 2023–2024.</p>`;
+}
+
+/* ======================= 3. QUEM ======================= */
+function pQuem(){
+  const g=S.g,p=D.pred[g],m=p.mod,b=p.base,c10=p.cap.Gra_10,c20=p.cap.Gra_20,fr_=fraca(g);
+  const t=g==="Total CV"?`Um modelo ordena o risco só um pouco melhor que o perfil básico: área sob a curva (AUC) de 0,66 contra 0,64`:`${NOME[g]}: área sob a curva (AUC) de ${fn(m.hgb.auc,2)} (IC95% ${fn(m.hgb.lo,2)} a ${fn(m.hgb.hi,2)}), ${fr_[0]}`;
+  const kp=[
+    kpi("AUC do modelo · "+NOME[g],fn(m.hgb.auc,2),`perfil básico ${fn(m.ref.auc,2)} · acaso 0,50 · ${fr_[0]}`,"hi"),
+    kpi("Readmissão CV no teste",fp(b.prev),`${fn(b.n_readm_teste)} em ${fn(b.n_altas_teste)} altas (2024–2025)`),
+    kpi("Fila de 20%: readmissões",fp(c20.cap,0),`IC95% ${fp(c20.cap_lo)} a ${fp(c20.cap_hi)} · acaso 20%`),
+    kpi("Fila de 20%: taxa observada",fp(c20.ppv),`contra ${fp(b.prev)} na média das altas`)];
+  const cap=[];
+  [[c10,"Fila de 10%",10],[c20,"Fila de 20%",20]].forEach(([c,n,t_],i)=>{
+    cap.push({l:n,v:c.cap,fill:t_===20?C.hi:C.base,ref:t_/100,gap:i>0,txt:fp(c.cap,0)+" das readmissões",tip:`${n}: ${fp(c.cap)} das readmissões (IC95% ${fp(c.cap_lo)} a ${fp(c.cap_hi)}); acaso ${t_}%`});
+    cap.push({l:"",v:c.val,fill:C.base,pat:"hB",txt:fp(c.val,0)+" do valor",tip:`${n}: ${fp(c.val)} do valor das readmissões (IC95% ${fp(c.val_lo)} a ${fp(c.val_hi)})`});});
+  const aucs=["Total CV","IC","IAM","AVC"].map(k=>{const q=D.pred[k],f=fraca(k);return {l:NOME[k],a:q.mod.ref.auc,v:q.mod.hgb.auc,lo:q.mod.hgb.lo,hi:q.mod.hgb.hi,fill:hi(g,k),txt:`${fn(q.mod.hgb.auc,2)} · ${f[1]}`,tip:`${NOME[k]}: modelo AUC ${fn(q.mod.hgb.auc,3)} (IC95% ${fn(q.mod.hgb.lo,3)} a ${fn(q.mod.hgb.hi,3)}), perfil básico ${fn(q.mod.ref.auc,3)}; ${f[0]}`};});
+  const w=[{k:Math.round(c20.ppv*100),t1:`Fila: ${Math.round(c20.ppv*100)} readmitem`,t2:`1 a cada ${fn(1/c20.ppv,1)} altas`},{k:Math.round(b.prev*100),t1:`Acaso: ${Math.round(b.prev*100)} readmitem`,t2:`1 a cada ${fn(1/b.prev,1)} altas`}];
+  return `${ttl(t)}
+  <div class="kpis">${kp.join("")}</div>
+  <div class="grid r3">
+    ${card("O que a fila de maior risco captura",`ordena risco; o efeito de acompanhar a fila não foi medido`,ch(hbar(cap,{L:92,R:158,max:0.5,label:"Captura de readmissões e de valor nas filas de 10% e 20% de maior risco"}),170)+legend([[dotc(C.hi),"readmissões na fila de 20%"],[dotc(C.base),"valor (listrado)"],["▍","acaso"]]))}
+    ${card("Em quais condições funciona",`AUC com IC95%; perfil básico em círculo oco; 0,5 = acaso`,ch(dots(aucs,{L:110,R:112,min:0.45,max:0.7,ticks:[0.5,0.55,0.6,0.65,0.7],fmt:v=>fn(v,2),ref:0.5,refTxt:"acaso",label:"AUC do modelo por condição"}),190)+legend([[dotc(C.hi),"modelo"],["○","perfil básico"]]))}
+    ${card("Em 100 altas chamadas",`${NOME[g]} · readmissão cardiovascular`,ch(waffle2(w[0],w[1],{label:"Readmissões em 100 altas da fila de 20% contra 100 altas ao acaso"}),230))}
+  </div>
+  ${fecho("38%","das readmissões e 38% do valor (total CV) estão nos 20% de maior risco (acaso: 20%); 62% das readmissões ficam fora da fila.","","","onde","E entre hospitais? →")}
+  <p class="src">Teste: altas de 2024 a 01/12/2025 (treino 2022–2023); desfecho readmissão cardiovascular em 30 dias (7,8% no teste, não comparável aos 13,2% de qualquer causa). IAM e AVC: não use o modelo para escolher pacientes.</p>`;
+}
+
+/* ======================= 4. ONDE ======================= */
+function pOnde(){
+  const g=S.g,h=D.hosp[g],N_=h.hospitais,sn=h.sinais;
+  const t=g==="Total CV"?`Os hospitais pouco diferem: só 2,8% da variação das readmissões está entre eles`:`${NOME[g]}: só ${fp(h.icc)} da variação está entre hospitais (IC95% ${fp(h.icc_lo)} a ${fp(h.icc_hi)})`;
+  const kp=[
+    kpi("Hospitais anônimos",fn(N_),`${fn(h.n_altas)} altas · readmissão ${fp(h.taxa)}`),
+    kpi("Variação entre hospitais: coeficiente de correlação intraclasse (ICC)",fp(h.icc),`IC95% ${fp(h.icc_lo)} a ${fp(h.icc_hi)}`,"hi"),
+    kpi("Razão de chances mediana",fn(h.mor,2),`IC95% ${fn(h.mor_lo,2)} a ${fn(h.mor_hi,2)} · entre 2 sorteados`),
+    kpi("Acima do esperado (95%)",`${sn.re[0]} de ${fn(N_)}`,`${sn.re[1]} abaixo; por acaso, cerca de ${fn(N_*0.05,0)}`)];
+  const cnt=k=>h.pts.filter(p=>p[2]===k).length;
+  const sg=[["Sem ajuste","sem"],["Com sobredispersão","mult"],["Efeito aleatório 95%","re"],["Efeito aleatório 99,8%","re998"]].map(([n,k],i)=>({l:n,v:sn[k][0]+sn[k][1],fill:k==="re"?C.hi:C.base,txt:fn(sn[k][0]+sn[k][1]),tip:`${n}: ${sn[k][0]} hospitais acima do esperado e ${sn[k][1]} abaixo (de ${N_})`}));
+  const SL={principal:"Principal",desf_cv:"Desfecho CV",grupo_IC:"Só IC"};if(!SL[h.estrato])SL[h.estrato]="Só "+g;
+  const se=Object.keys(SL).map(k=>D.hosp_sens.find(s=>s.analise===k)).filter(Boolean).map(s=>({l:SL[s.analise],v:s.icc,lo:s.lo,hi:s.hi,fill:(s.analise===h.estrato)?C.hi:C.base,txt:fp(s.icc),tip:`${SL[s.analise]}: ICC ${fp(s.icc)} (IC95% ${fp(s.lo)} a ${fp(s.hi)}); ${fn(s.hospitais)} hospitais, ${fn(s.n_altas)} altas`}));
+  const seMax=Math.max(...se.map(s=>s.hi))*1.05;
+  const fbar=`<div class="fnl-bar" role="toolbar" aria-label="Controles de zoom do funil de controle"><button type="button" data-fz="in" aria-label="Aproximar gráfico" title="Aproximar (+)">+ Zoom in</button><button type="button" data-fz="out" aria-label="Afastar gráfico" title="Afastar (−)">− Zoom out</button><button type="button" data-fz="reset" aria-label="Resetar zoom" title="Voltar à visão completa (100%)">Resetar</button><span class="fnl-lvl" id="fnl-lvl">100%</span><span class="fnl-hint">Roda do mouse: zoom · arraste: mover · duplo clique alterna</span></div><div id="fnl-box">${ch(funnel(h),260)}</div>`;
+  return `${ttl(t)}
+  <div class="kpis">${kp.join("")}</div>
+  <div class="grid r32">
+    ${card("Funil de controle",`hospitais anônimos, sem ranking: ${SEAL}`,fbar+legend([["▲",`acima (95%): ${cnt("acima")}`],["▼",`abaixo (95%): ${cnt("abaixo")}`],[dotc(C.base),`dentro: ${cnt("dentro")}`],["- - -","limite 95%"],["· · ·","limite 99,8%"]]))}
+    <div class="stack">
+      ${card(`Hospitais fora do funil, de ${fn(N_)}`,"",ch(hbar(sg,{L:180,R:44,bh:18,label:"Hospitais fora do funil por critério"}),120))}
+      ${card("O ICC resiste a outras escolhas?",`ICC com IC95%, em outros recortes da análise`,ch(dots(se,{L:176,R:52,min:0,max:seMax,ticks:[0,0.02,0.04,0.06,0.08].filter(v=>v<seMax),fmt:v=>fp(v,0),label:"ICC por análise de sensibilidade"}),140))}
+    </div>
+  </div>
+  ${fecho("6 de 134","hospitais (total CV) ficam acima do esperado (95%, efeito aleatório); trazê-los ao esperado evitaria cerca de 36 readmissões por ano (1,6%).","","","cenarios","E se mudássemos algo? →")}
+  <p class="src">Hospitais com ≥ 200 altas (61% das altas; ≥ 50 por afecção), códigos sorteados, sem nome, Cadastro Nacional de Estabelecimentos de Saúde (CNES), município ou unidade da federação (UF). A razão observado/esperado (O/E) inclui gravidade, acesso e codificação que o ajuste não vê: não é qualidade.</p>`;
+}
+
+/* ======================= 5. CENÁRIOS ======================= */
+function pCenarios(){
+  const g=S.g,seg=(name,opts,cur)=>`<div class="seg" role="radiogroup" aria-label="${name}">${opts.map(([v,n])=>`<label><input type="radio" name="${name}" value="${v}" ${String(cur)===String(v)?"checked":""}><span>${n}</span></label>`).join("")}</div>`;
+  const c1=`<section class="card" id="sc1"><h3 class="ct">1 · Se a taxa de readmissão caísse</h3><p class="cs">${NOME[g]} · hipótese linear, sem custo do programa</p>
+    <div class="ctl"><div><label class="l" for="sc-q">Queda: <output id="sc-qo"></output> ponto(s) percentual(is)</label><input id="sc-q" type="range" min="0" max="5" step="0.5" value="${S.q}"></div>
+    <div class="rowc">${seg("sc-p",[["p1","Perfil médio (teto)"],["p2","Só leito comum (piso)"]],S.perfil)}</div>
+    <div class="rowc">${seg("sc-e",[["nexus","Coorte Nexus"],["serv","Meu serviço"]],S.esc)}<label class="l" for="sc-a" style="margin:0">altas por ano</label><input id="sc-a" type="number" min="0" step="50" value="${S.altas}"></div></div>
+    <div id="o1"></div></section>`;
+  const c2=`<section class="card" id="sc2"><h3 class="ct">2 · Se os hospitais acima chegassem ao esperado</h3><p class="cs">Total CV · hospitais com ≥ 200 altas, anônimos</p>
+    <div class="ctl"><div><label class="l" for="sc2-r">Quem é "acima"</label><select id="sc2-r"><option value="A1">A1 · acima do funil de 95%</option><option value="A2">A2 · acima do funil de 99,8%</option><option value="A3">A3 · 95%, método multiplicativo</option><option value="B">B · probabilidade ≥ 95% de excesso</option><option value="C">C · todos com excesso (teto)</option></select></div>
+    <div class="rowc">${seg("sc2-a",[["principal","Principal"],["uma_por_paciente","1 por paciente"]],S.analise)}</div></div>
+    <div id="o2"></div></section>`;
+  const c3=`<section class="card" id="sc3"><h3 class="ct">3 · Se a fila de maior risco fosse acompanhada</h3><p class="cs">${NOME[g]} · por 1.000 altas · efeito não medido: risco relativo (RR) da consulta pós-alta na IC = 1,05 (IC95% 0,90 a 1,22)</p>
+    <div class="ctl"><div class="rowc">${seg("sc3-t",[["10","10% de maior risco"],["20","20%"]],S.fila)}</div>
+    <div><label class="l" for="sc3-e">Redução hipotética nas readmissões da fila: <output id="sc3-eo"></output></label><input id="sc3-e" type="range" min="0" max="30" step="5" value="${S.ef}"></div></div>
+    <div id="o3"></div></section>`;
+  return `${ttl("Cada ponto percentual a menos na taxa evitaria 269 readmissões por ano (hipótese linear)")}
+  <div class="grid r3">${c1}${c2}${c3}</div>
+  ${fecho("269","readmissões a menos por ano a cada ponto percentual (Total CV), com R$ 0,49 a 1,30 milhões e 5,6 a 7,4 leitos.","","","fazer","O que fazer com isso? →")}
+  <p class="src">Cenários são hipóteses lineares, não efeitos medidos; os três caminhos não se somam. R$ = valor de tabela SUS, só pacientes da Nexus (não é o SUS). Faixa de valor e leitos: do piso (só leito comum, sem diária de UTI) ao teto (perfil médio das readmissões).</p>`;
+}
+function updScen(){
+  const g=S.g,b=D.readm[g],mini=a=>`<div class="mini">${a.map(([k,v])=>`<div><div class="k">${k}</div><div class="v">${v}</div></div>`).join("")}</div>`;
+  $("#sc-qo").textContent=fn(S.q,1);
+  const altas=S.esc==="nexus"?b.altas_ano:Math.max(0,S.altas||0);
+  $("#sc-a").disabled=S.esc==="nexus";
+  const ev=altas*S.q/100,hoje=altas*b.taxa,vm=S.perfil==="p1"?b.valor_medio:b.valor_medio_lc,dm=S.perfil==="p1"?b.dias_medio:b.dias_medio_lc,val=ev*vm;
+  const it1=[{l:"Hoje",v:hoje,fill:C.base,txt:fn(hoje,0),tip:`Hoje: ${fn(hoje,0)} readmissões por ano em ${fn(altas,0)} altas`},
+    {l:"Com a queda",v:hoje-ev,v2:ev,fill:C.base,pat:"hC",txt:`${fn(hoje-ev,0)} (−${fn(ev,0)})`,tip:`Com a queda: ${fn(hoje-ev,0)} readmissões por ano`,tip2:`Evitadas: ${fn(ev,0)} por ano`}];
+  $("#o1").innerHTML=ch(hbar(it1,{L:96,R:92,max:hoje||1,label:"Readmissões por ano, hoje e com a queda"}),80)+mini([["Evitadas por ano",fn(ev,0)],["Valor SUS evitado",val>=1e6?fr(val,2):fk(val)],["Leitos liberados",fn(ev*dm/365,1)]])+`<p class="src" style="margin:0">Taxa de ${fp(Math.max(0,b.taxa-S.q/100))} (de ${fp(b.taxa)}) · ${S.perfil==="p1"?"perfil médio (teto)":"só leito comum (piso)"} · ${S.esc==="nexus"?"não é o SUS":"taxa e valor médio da Nexus"}</p>`;
+  const hc=D.hosp_cenario.filter(x=>x.analise===S.analise),sel=hc.find(x=>x.k===S.regra);
+  const RN={A1:"Acima a 95%",A2:"Acima a 99,8%",A3:"Multiplicativo 95%",B:"Probabilidade 95%",C:"Todos (teto)"};
+  const it2=["A1","A2","A3","B","C"].map(k=>hc.find(x=>x.k===k)).filter(Boolean).map(x=>({l:RN[x.k],v:x.ev,lo:x.lo,hi:x.hi,fill:x.k===S.regra?C.hi:C.base,txt:fn(x.ev,0),tip:`${x.regra}: ${fn(x.hosp)} hospitais, ${fn(x.ev,0)} readmissões evitadas por ano (IC95% ${fn(x.lo,0)} a ${fn(x.hi,0)})`}));
+  $("#o2").innerHTML=(hc.length?ch(hbar(it2,{L:150,R:44,label:"Readmissões evitadas por ano por regra de quem está acima"}),150)+(sel?mini([["Hospitais",fn(sel.hosp)+" de "+fn(D.hosp["Total CV"].hospitais)],["Das readmissões",fp(sel.pct)],["Valor SUS",fk(sel.valor)]]):""):"<p>Sem dados para essa combinação.</p>")+`<p class="src" style="margin:0">Readmissões evitadas por ano (barra = IC95%); valor de tabela, só Nexus; o excesso é o estimado "encolhido".</p>`;
+  const p=D.pred[g],c=p.cap["Gra_"+S.fila],ef=S.ef/100;$("#sc3-eo").textContent=fn(S.ef,0)+"%";
+  const k=1000/p.base.n_altas_teste,fila=c.n_altas*k,rd=c.n_readm*k,evit=rd*ef,val3=ef*c.val*c.valor_total*k;
+  const it3=[{l:"Altas na fila",v:fila,fill:C.base,txt:fn(fila,0),tip:`${fn(fila,0)} altas na fila de ${S.fila}% por 1.000 altas`},{l:"Readmissões esperadas",v:rd,fill:C.base,txt:fn(rd,1),tip:`${fn(rd,1)} readmissões cardiovasculares esperadas na fila (taxa ${fp(c.ppv)})`},{l:"Evitadas (hipótese)",v:evit,fill:C.hi,txt:fn(evit,1),tip:`${fn(evit,1)} evitadas com ${S.ef}% de redução`}];
+  $("#o3").innerHTML=ch(hbar(it3,{L:120,R:44,max:fila||1,label:"Por 1.000 altas: altas na fila, readmissões esperadas e evitadas"}),110)+mini([["Valor SUS evitado",fk(val3)],["Taxa na fila",fp(c.ppv)],["Fora da fila",fp(1-c.cap,0)]])+`<p class="src" style="margin:0">Modelo com ${fraca(g)[0]} (AUC ${fn(p.mod.hgb.auc,2)}); desfecho readmissão cardiovascular; "fora da fila" = readmissões que a fila não pega.</p>`;
+  drawCharts($("#p-cenarios"));
+  abbrify($("#p-cenarios"));
+}
+
+/* ======================= 6. O QUE FAZER ======================= */
+function pFazer(){
+  const p=D.pred["Total CV"],c=p.cap.Gra_20,b=p.base,k=1000/b.n_altas_teste;
+  const A=[{l:"Fila de 20%",v:1/c.ppv,fill:C.hi,txt:fn(1/c.ppv,1),tip:`Fila de 20%: ${fn(1/c.ppv,1)} altas acompanhadas para achar 1 readmissão`},{l:"Ao acaso",v:1/b.prev,fill:C.base,txt:fn(1/b.prev,1),tip:`Ao acaso: ${fn(1/b.prev,1)} altas para achar 1 readmissão`}];
+  const fila=c.n_readm*k,tot=b.n_readm_teste*k;
+  const B=[{l:`Fila de 20% (${fn(c.n_altas*k,0)} altas)`,v:fila,fill:C.hi,txt:fn(fila,0),tip:`${fn(fila,1)} readmissões CV por 1.000 altas dentro da fila de 20%`},{l:`Fora da fila (${fn(1000-c.n_altas*k,0)} altas)`,v:tot-fila,fill:C.base,txt:fn(tot-fila,0),tip:`${fn(tot-fila,1)} readmissões CV por 1.000 altas fora da fila`}];
+  const nm={"IAM":"Infarto (IAM)","Insuficiência cardíaca":"Insuficiência cardíaca","AVC":"AVC"};
+  const sim=["IAM","Insuficiência cardíaca","AVC"].map(cz=>D.sim.find(s=>s.causa===cz&&s.faixa==="Todas as idades"));
+  const C_=sim.map(s=>{const sem=(s.fora-s.upa)/s.total,up=s.upa/s.total,isI=s.causa==="IAM";return {l:nm[s.causa],v:sem,v2:S.upa?up:0,fill:isI?C.hi:C.base,pat:isI?"hC":"hB",txt:fp(sem+(S.upa?up:0)),
+    tip:`${nm[s.causa]}: ${fp(sem)} dos ${fn(s.total)} óbitos de 2022–2024 em domicílio, via pública e outros locais; mais ${fp(up)} em unidade de pronto atendimento (UPA) e outros estabelecimentos de saúde${S.upa?" (contados)":" (não contados)"}`,tip2:`${nm[s.causa]}: ${fp(up)} em unidade de pronto atendimento (UPA) e outros estabelecimentos de saúde`};});
+  return `${ttl("Priorize pelo risco, não pelo custo passado, e meça também o que acontece fora do hospital")}
+  <div class="grid r3">
+    <section class="card"><div class="who">Pacientes</div><p class="act">Contato e consulta precoces para quem está na fila de risco</p><p class="cs">altas acompanhadas para achar 1 readmissão · efeito não medido</p>${ch(hbar(A,{L:96,R:48,bh:28,label:"Altas acompanhadas para achar uma readmissão: fila de risco contra acaso"}),110)}</section>
+    <section class="card"><div class="who">Serviços</div><p class="act">Monte a fila pelo risco, não pelo custo do ano anterior</p><p class="cs">readmissões CV por 1.000 altas (teste 2024–2025) · só 2,0% do top 5% de custo repete</p>${ch(hbar(B,{L:130,R:44,bh:28,label:"Readmissões cardiovasculares por 1.000 altas dentro e fora da fila de 20%"}),110)}</section>
+    <section class="card"><div class="who">SUS</div><p class="act">Registre a consulta pós-alta e conte o óbito fora do hospital</p><p class="cs">óbitos fora do hospital, Sistema de Informações sobre Mortalidade (SIM), Brasil, 2022–2024, todas as idades (ao lado da Nexus, nunca somado)</p>${ch(hbar(C_,{L:110,R:52,max:0.7,bh:26,label:"Óbitos fora do hospital por causa (SIM 2022–2024)"}),130)}
+      <label class="chk"><input type="checkbox" id="simupa" ${S.upa?"checked":""}> contar unidade de pronto atendimento (UPA) e outros estabelecimentos de saúde como fora ${SEAL}</label></section>
+  </div>
+  <ol class="steps"><li>Piloto da fila de risco, com comparação</li><li>Separar a readmissão eletiva</li><li>Validar fora da Nexus</li><li>Confirmar as três decisões em aberto do time</li></ol>
+  ${fecho("52,2%","dos óbitos por infarto ocorrem fora do hospital (41,0% sem contar UPA): o óbito hospitalar da Nexus não os vê.","","","problema","← Voltar ao problema")}
+  <p class="src">Fonte: SIM, do Departamento de Informática do SUS (DATASUS), por UF de residência, 2022–2024. O desfecho de óbito da Nexus é só o hospitalar; quem morre no primeiro evento nem entra na coorte.</p>`;
+}
+
+/* ======================= 7. MÉTODOS (única página majoritariamente textual) ======================= */
+function pMetodos(){
+  const box=(n,l,cls="")=>`<div class="fbox ${cls}"><div class="fnum">${n}</div><div class="flab">${l}</div></div>`;
+  const li=(h,x)=>`<li><b>${h}</b> ${x}</li>`;
+  return `${ttl("Métodos: como a amostra foi filtrada e como os modelos foram construídos")}
+  ${card("Da coorte à amostra analisada","",`<div class="flow">${box("519.015","pacientes na coorte Nexus")}<span class="arr" aria-hidden="true">→</span>${box("105.331","altas de 60+ por doença CV, de 71.880 pacientes","hi")}<span class="arr" aria-hidden="true">→</span><div class="fcol">${box("43.710","altas de treino (2022–2023)")}${box("61.621","altas de teste (2024 a 01/12/2025)")}${box("64.404","altas em 134 hospitais anônimos (200 ou mais altas)")}</div></div>`)}
+  <section class="card">
+    <div class="who">Filtragem</div>
+    <ul class="mt">
+      ${li("População:","60+ com alta viva de internação CV (IC, IAM, AVC e demais do grupo I da CID-10), com alta até 01/12/2025 para a janela de 30 dias completa.")}
+      ${li("Episódio:","internações encadeadas quando a nova entrada é no dia da alta ou no dia seguinte (transferência não é readmissão).")}
+      ${li("Entrada na coorte:","só altas após o 2º registro qualificador, o que evita o viés do tempo imortal.")}
+      ${li("Readmissão:","novo episódio de 2 a 30 dias após a alta; contagem por atendimento distinto; óbito é só o hospitalar.")}
+      ${li("Privacidade:","só agregados com n ≥ 10; hospitais com código sorteado, sem nome, CNES, município ou UF.")}
+    </ul>
+    <div class="who">Predição do risco</div>
+    <ul class="mt">
+      ${li("Modelos:","perfil básico (referência), regressão logística penalizada e gradient boosting.")}
+      ${li("Divisão temporal:","treino com altas de 2022–2023, teste com altas de 2024 a 01/12/2025; validação cruzada agrupada por paciente.")}
+      ${li("Medidas:","AUC, calibração, curva de decisão e captura nos 10% e 20% de maior risco, com IC95% por bootstrap de pacientes.")}
+      ${li("Vazamento:","rótulo embaralhado (AUC 0,49) e controles negativos.")}
+    </ul>
+    <div class="who">Hospitais</div>
+    <ul class="mt">
+      ${li("Razão O/E:","readmissões observadas sobre as esperadas pelo perfil dos pacientes, com um modelo sem hospital.")}
+      ${li("Funil e multinível:","funil de controle com sobredispersão; ICC e razão de chances mediana; 12 análises de sensibilidade.")}
+    </ul>
+  </section>
+  <p class="src">Base: Oliveira et al., <i>Pharmacoepidemiology and Drug Safety</i>, 2026, https://doi.org/10.1002/pds.70391. Detalhes e rastreio dos números: resumo.md, seção 2.</p>`;
+}
+
+/* ======================= montagem ======================= */
+const TABS=[["problema","O problema"],["custo","O custo"],["quem","Quem"],["onde","Onde"],["cenarios","E se"],["fazer","O que fazer"],["metodos","Métodos"]];
+const RENDER={problema:pProblema,custo:pCusto,quem:pQuem,onde:pOnde,cenarios:pCenarios,fazer:pFazer,metodos:pMetodos};
+function build(){
+  $("#tabs").innerHTML=TABS.map(([k,n],i)=>`<button role="tab" id="t-${k}" data-tab="${k}" aria-selected="${S.tab===k}" aria-controls="p-${k}" tabindex="${S.tab===k?0:-1}"><i>${i+1}</i>${n}</button>`).join("");
+  $("#seg").innerHTML=GR.map(([k,n])=>`<label><input type="radio" name="g" value="${k}" ${S.g===k?"checked":""}><span>${n}</span></label>`).join("");
+}
+function paint(){
+  CH={};CID=0;
+  TABS.forEach(([k])=>{const p=$("#p-"+k);p.classList.toggle("on",S.tab===k);p.innerHTML=S.tab===k?RENDER[k]():"";});
+  $$("#tabs button").forEach(b=>{const on=b.dataset.tab===S.tab;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;});
+  $("#filt").style.display=(S.tab==="fazer"||S.tab==="metodos")?"none":"";
+  $$("#seg input").forEach(i=>{i.checked=i.value===S.g;});
+  if(S.tab==="cenarios")updScen();
+  drawCharts($("#p-"+S.tab));
+  if(S.tab==="onde")bindFunnel();
+  abbrify($("#p-"+S.tab));
+  tip.style.display="none";
+}
+function setTab(t,focus){S.tab=t;history.replaceState(null,"","#"+t);paint();if(focus)$("#t-"+t).focus();window.scrollTo({top:0});}
+
+/* ---------- tooltip ---------- */
+const tip=$("#tip");
+function showTip(e){if(fnlDrag&&fnlDrag.moved){tip.style.display="none";return;}const t=e.target.closest&&e.target.closest(".mk");if(!t){tip.style.display="none";return;}
+  tip.textContent=t.getAttribute("data-tip");tip.style.display="block";
+  const r=t.getBoundingClientRect(),cx=e.type==="focusin"?r.left+r.width/2:e.clientX,cy=e.type==="focusin"?r.top:e.clientY;
+  tip.style.left=Math.max(4,Math.min(window.innerWidth-330,cx+12))+"px";tip.style.top=Math.max(4,cy-tip.offsetHeight-12)+"px";}
+document.addEventListener("mouseover",showTip);document.addEventListener("mousemove",showTip);
+document.addEventListener("focusin",showTip);document.addEventListener("focusout",()=>tip.style.display="none");
+document.addEventListener("mouseout",e=>{if(!e.relatedTarget)tip.style.display="none";});
+
+document.addEventListener("click",e=>{
+  const fz=e.target.closest&&e.target.closest("[data-fz]");
+  if(fz){
+    if(fz.dataset.fz==="in")fnlZoom(1/1.5);
+    else if(fz.dataset.fz==="out")fnlZoom(1.5);
+    else if(fz.dataset.fz==="reset"){fnlReset(D.hosp[S.g]);drawFunnel();}
+    return;
+  }
+  const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab);
+});
+document.addEventListener("keydown",e=>{
+  if(S.tab==="onde"&&e.target.closest&&e.target.closest("#fnl-box,.fnl-bar")){
+    if(e.key==="+"||e.key==="="){e.preventDefault();fnlZoom(1/1.5);return;}
+    if(e.key==="-"||e.key==="_"){e.preventDefault();fnlZoom(1.5);return;}
+    if(e.key==="0"){e.preventDefault();fnlReset(D.hosp[S.g]);drawFunnel();return;}
+  }
+  const b=e.target.closest&&e.target.closest("[data-tab]");if(!b||!b.getAttribute("role")||!["ArrowRight","ArrowLeft","Home","End"].includes(e.key))return;
+  const ks=TABS.map(t=>t[0]);let i=ks.indexOf(b.dataset.tab);
+  i=e.key==="ArrowRight"?(i+1)%ks.length:e.key==="ArrowLeft"?(i+ks.length-1)%ks.length:e.key==="Home"?0:ks.length-1;
+  e.preventDefault();setTab(ks[i],true);
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.name==="g"){S.g=t.value;paint();}
+  else if(t.id==="simupa"){S.upa=t.checked;paint();}
+  else scenIn(t);
+});
+document.addEventListener("input",e=>scenIn(e.target));
+function scenIn(t){
+  if(!t.closest||!t.closest("#p-cenarios"))return;
+  if(t.id==="sc-q")S.q=+t.value;else if(t.name==="sc-p")S.perfil=t.value;else if(t.name==="sc-e")S.esc=t.value;else if(t.id==="sc-a")S.altas=+t.value;
+  else if(t.id==="sc2-r")S.regra=t.value;else if(t.name==="sc2-a")S.analise=t.value;else if(t.name==="sc3-t")S.fila=+t.value;else if(t.id==="sc3-e")S.ef=+t.value;else return;
+  updScen();
+}
+let rw=0,rt=null;
+window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(window.innerWidth!==rw){rw=window.innerWidth;drawCharts($("#p-"+S.tab));}},120);});
+rw=window.innerWidth;
+const [h0,g0]=location.hash.slice(1).split("/");if(RENDER[h0])S.tab=h0;if(GR.some(x=>x[0]===g0))S.g=g0;
+build();paint();abbrify($("header.top"));abbrify($("#filt"));abbrify($("footer"));
+</script>
+</body>
+</html>
