@@ -45,6 +45,7 @@ section.panel{display:none}
 section.panel.on{display:block}
 .pq{display:inline-block;font:600 14px var(--font);color:var(--ui);background:var(--ui-x);border-radius:999px;padding:3px 12px;margin:2px 0 4px}
 h2.ttl{font:600 26px/1.2 var(--serif);margin:0 0 6px}
+.ach{display:flex;gap:12px;align-items:flex-start;margin:0 0 8px;padding:8px 14px;background:#eaf0f6;border:1px solid #cfdbe8;border-radius:var(--r);color:var(--ui)}.ach .at{display:block;font:600 15px var(--font);color:var(--fg);margin-bottom:2px}.ach ul{margin:0;padding-left:18px;color:var(--fg)}.ach li{font-size:15px;line-height:1.35;margin:2px 0}.ach svg{flex:none;margin-top:2px}
 .dest{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;margin:0 0 8px;padding:5px 12px;border-left:5px solid var(--hi);background:var(--panel);border-radius:var(--r)}
 .dest b.l{font:600 14px var(--font);color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .dest span{font-size:15px;white-space:nowrap}.dest span b{font:600 20px var(--serif);color:var(--hi-d);margin-right:4px}
@@ -416,16 +417,44 @@ const kpi=(k,v,s,cls="")=>`<div class="kpi ${cls}"><div class="k">${k}</div><div
 const card=(t,sub,body,cls="")=>`<section class="card ${cls}"><h3 class="ct">${t}</h3>${sub?`<p class="cs">${sub}</p>`:""}${body}</section>`;
 const ttl=(t)=>`<h2 class="ttl">${t}</h2>`;
 const PERG={problema:"Qual é o tamanho do problema? (pergunta de pesquisa)",custo:"Quanto custa?",quem:"Quem priorizar?",onde:"Onde priorizar?",conclusao:"O que isso significa? (implicações)",cenarios:"E se a taxa caísse? (cenários)",fazer:"O que fazer? (implicações)",metodos:"Com que dados e método? (dados e método)"};
-const DEST={problema:[["18,4%","readmissão em 30 dias na IC"],["10,3%","no AVC"],["13,2%","no total CV"]],
- custo:[["970","pacientes somam metade do valor"],["1,35%","dos pacientes com alta"],["2,0%","do top 5% repete"]],
- quem:[["38%","das readmissões nos 20% de maior risco"],["38%","do valor, mesma fila"],["0,66","AUC do modelo (perfil básico 0,64)"]],
- onde:[["2,8%","da variação está entre hospitais"],["6 de 134","hospitais acima do esperado"]],
- conclusao:[["38%","das readmissões na fila de 20%"],["2,0%","repete o top 5% de custo"]],
- cenarios:[["269","readmissões a menos por ponto percentual"],["5,6 a 7,4","leitos"]],
- fazer:[["52,2%","dos óbitos por infarto fora do hospital"],["41,0%","sem contar a unidade de pronto atendimento (UPA)"]],
- metodos:[["519.015","pacientes na coorte"],["7,8%","readmissão no teste"]]};
 const cab=k=>`<p class="pq" id="pq-${k}">${PERG[k]}</p>`;
-const dest=k=>`<div class="dest" id="dest-${k}"><b class="l">Destaques</b>${DEST[k].map(d=>`<span><b>${d[0]}</b>${d[1]}</span>`).join("")}</div>`;
+const ACH={
+ problema:g=>{const r=D.readm[g],tot=D.readm["Total CV"],n=Math.round(r.taxa*100);return["start",[
+  `${fp(r.taxa)} das altas de ${NOME[g]} terminam em readmissão em até 30 dias: ${n} em cada 100.`,
+  g==="Total CV"?`A insuficiência cardíaca tem a maior taxa (18,4%), contra 10,3% no acidente vascular cerebral.`:`${NOME[g]} fica ${r.taxa>tot.taxa?"acima":"abaixo"} do total cardiovascular (${fp(tot.taxa)}).`,
+  `A Nexus cobre 7,1% a 8,4% das internações por insuficiência cardíaca e infarto do país: o dado descreve a coorte, não o SUS.`]];},
+ custo:g=>{const r=D.readm[g];return["start",[
+  `${NOME[g]}: ${fr(r.valor_ano)} por ano em valor de tabela SUS (não é custo), em ${fn(r.readm_ano,0)} readmissões.`,
+  `Cada readmissão ocupa o leito por ${fn(r.dias_medio,1)} dias; no ano, ${fn(r.leitos,0)} leitos ocupados em média, só na coorte.`,
+  `No total cardiovascular, 970 pacientes (1,35% das altas) somam metade do valor, mas só 2,0% do top 5% de custo repete no ano seguinte.`]];},
+ quem:g=>{const m=D.pred[g].mod,c20=D.pred[g].cap.Gra_20,f=fraca(g),sem=m.hgb.lo<=0.5&&m.hgb.hi>=0.5,acaso=c20.cap_lo<=0.2;return["end",[
+  sem?`${NOME[g]}: a discriminação é limitada, com área sob a curva (AUC) de ${fn(m.hgb.auc,2)} (IC95% ${fn(m.hgb.lo,2)} a ${fn(m.hgb.hi,2)}, inclui 0,50): sem capacidade útil de ordenar o risco.`:`${NOME[g]}: AUC de ${fn(m.hgb.auc,2)} contra ${fn(m.ref.auc,2)} do perfil básico, ${f[0]}.`,
+  acaso?`Os dados não identificam bem os pacientes de maior risco: a fila de 20% capta ${fp(c20.cap,0)} das readmissões, contra 20% ao acaso (intervalo ${fp(c20.cap_lo,0)} a ${fp(c20.cap_hi,0)}).`:`A fila de 20% de maior risco capta ${fp(c20.cap,0)} das readmissões, contra 20% ao acaso.`,
+  f[1]==="modesta"?`A priorização ajuda, mas o efeito de intervenção ainda não foi medido: usar o modelo exige validação adicional.`:`Usar o modelo para priorizar o cuidado exige cautela e validação adicional antes de qualquer uso.`]];},
+ onde:g=>{const h=D.hosp[g],N_=h.hospitais,re=h.sinais.re[0],ac=N_*0.05;return["end",[
+  `Só ${fp(h.icc)} da variação das readmissões está entre hospitais: o hospital explica pouco da diferença.`,
+  `${re} de ${fn(N_)} hospitais anônimos ficam acima do esperado; por acaso seriam cerca de ${fn(ac,0)}${re>ac*1.5?", então há sinal a confirmar":", perto do que o acaso produz"}.`,
+  `Hospitais são anônimos e não se ranqueiam: o sinal serve para revisar processos, não para julgar serviços.`]];},
+ conclusao:g=>["start",[
+  `Poucos pacientes concentram o valor, mas o custo do ano anterior não indica quem priorizar (só 2,0% repete).`,
+  `A fila de risco concentra 38% das readmissões em 20% das altas (total cardiovascular).`,
+  `O hospital pouco explica (2,8%) e o efeito de intervenção ainda não foi medido: priorizar pelo risco, não julgar hospitais.`]],
+ cenarios:g=>{const r=D.readm[g];return["end",[
+  `${NOME[g]}: ${fn(r.readm_ano,0)} readmissões por ano valem ${fr(r.valor_ano)} em valor de tabela SUS (não é custo).`,
+  `No total cardiovascular, cada ponto percentual a menos evitaria 269 readmissões por ano (hipótese linear).`,
+  `O efeito de um programa não foi medido: os cenários mostram o teto do ganho, não uma previsão.`]];},
+ fazer:g=>["start",[
+  `52,2% dos óbitos por infarto ocorrem fora do hospital: o óbito hospitalar da Nexus não os vê.`,
+  `A fila de risco concentra 38% das readmissões em 20% das altas (total cardiovascular).`,
+  `Registrar a consulta pós-alta permite medir o efeito, hoje não medido (risco relativo na insuficiência cardíaca: 1,05 (IC95% 0,90 a 1,22)).`]],
+ metodos:g=>["end",[
+  `Coorte de 519.015 pacientes de 60+ da Nexus; modelo treinado em 2022–2023 e testado em 2024–2025.`,
+  `Hospitais com ≥ 200 altas (61% das altas), anônimos; os cenários são hipóteses lineares.`]]};
+const ICO=`<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>`;
+const achCard=(k,items)=>`<aside class="ach" id="ach-${k}">${ICO}<div><b class="at">Principais achados</b><ul>${items.map(t=>`<li>${t}</li>`).join("")}</ul></div></aside>`;
+function injeta(k,html){const [pos,it]=ACH[k](S.g),c=achCard(k,it);
+  if(pos==="start")return html.replace(/(<h2 class="ttl">.*?<\/h2>)/,"$1"+c);
+  const i=html.indexOf('<div class="fecho">');return i<0?html+c:html.slice(0,i)+c+html.slice(i);}
 const legend=(items)=>`<div class="legend">${items.map(i=>`<span>${i[0]} <b>${i[1]}</b></span>`).join("")}</div>`;
 const fecho=(big,txt,big2,txt2,next,lbl)=>`<div class="fecho"><div class="fb"><div class="fn">${big}</div><div class="ft">${txt}</div></div>${big2?`<div class="fb"><div class="fn s2">${big2}</div><div class="ft">${txt2}</div></div>`:""}<button class="nx" data-tab="${next}">${lbl}</button></div>`;
 const dotc=(c)=>`<span style="color:${c}">●</span>`;
@@ -649,7 +678,7 @@ function build(){
 }
 function paint(){
   CH={};CID=0;
-  TABS.forEach(([k])=>{const p=$("#p-"+k);p.classList.toggle("on",S.tab===k);p.innerHTML=S.tab===k?cab(k)+RENDER[k]().replace(/(<h2 class="ttl">.*?<\/h2>)/,"$1"+dest(k)):"";});
+  TABS.forEach(([k])=>{const p=$("#p-"+k);p.classList.toggle("on",S.tab===k);p.innerHTML=S.tab===k?cab(k)+injeta(k,RENDER[k]()):"";});
   $$("#tabs button").forEach(b=>{const on=b.dataset.tab===S.tab;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;});
   $("#filt").style.display=(S.tab==="fazer"||S.tab==="metodos"||S.tab==="conclusao")?"none":"";
   $$("#seg input").forEach(i=>{i.checked=i.value===S.g;});
